@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KPSS 2026 Akıllı Çalışma Planlayıcı & AI Veritabanı</title>
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ── TEMEL TASARIM DEĞİŞKENLERİ ── */
+    :root {
+      /* Renk Teması (Varsayılan Açık Tema) */
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --border-color: #e2e8f0;
+      
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      
+      /* Ders Renk Kodları (Modern HSL) */
+      --color-turkce: hsl(172, 66%, 36%);
+      --color-turkce-bg: hsl(172, 66%, 93%);
+      --color-mat: hsl(24, 85%, 45%);
+      --color-mat-bg: hsl(24, 85%, 93%);
+      --color-tarih: hsl(262, 60%, 48%);
+      --color-tarih-bg: hsl(262, 60%, 93%);
+      --color-cografya: hsl(142, 60%, 35%);
+      --color-cografya-bg: hsl(142, 60%, 93%);
+      --color-vatan: hsl(217, 75%, 45%);
+      --color-vatan-bg: hsl(217, 75%, 93%);
+      --color-guncel: hsl(330, 70%, 45%);
+      --color-guncel-bg: hsl(330, 70%, 94%);
+      --color-tekrar: hsl(215, 20%, 40%);
+      --color-tekrar-bg: hsl(215, 20%, 93%);
+      
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-bg: #e0e7ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+      --radius: 12px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Koyu Tema Değişkenleri */
+    [data-theme="dark"] {
+      --bg-main: #090d16;
+      --bg-card: #121824;
+      --bg-card-hover: #1b2434;
+      --border-color: #1e293b;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      
+      --color-turkce-bg: hsl(172, 66%, 12%);
+      --color-mat-bg: hsl(24, 85%, 12%);
+      --color-tarih-bg: hsl(262, 60%, 12%);
+      --color-cografya-bg: hsl(142, 60%, 12%);
+      --color-vatan-bg: hsl(217, 75%, 12%);
+      --color-guncel-bg: hsl(330, 70%, 12%);
+      --color-tekrar-bg: hsl(215, 20%, 12%);
+      
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-bg: #1e1b4b;
+      --warning-bg: #2d1e05;
+      --danger-bg: #2d0e0e;
+      
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    }
+
+    /* ── SIFIRLAMA VE GENEL STİLLER ── */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: var(--transition);
+      padding-bottom: 50px;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+    }
+
+    /* ── RESPONSIVE GRID DÜZENİ ── */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 24px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 8px;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo svg {
+      width: 36px;
+      height: 36px;
+      fill: var(--primary);
+    }
+    .header-logo h1 {
+      font-size: 24px;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ── BUTONLAR ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+    .btn:hover {
+      background: var(--bg-card-hover);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: transparent;
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-icon {
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    /* ── SOL PANEL (SIDEBAR) ── */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sticky-sidebar {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding-right: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
+    }
+    .sticky-sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sticky-sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sticky-sidebar::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 10px;
+    }
+    .sticky-sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-primary);
+    }
+
+    /* Mod Seçim Kartı */
+    .mode-selector-group {
+      display: flex;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 4px;
+    }
+    .mode-btn {
+      flex: 1;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      text-align: center;
+    }
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* İlerleme Çemberi (Circular Progress) */
+    .progress-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0;
+    }
+    .circle-svg {
+      width: 150px;
+      height: 150px;
+      transform: rotate(-90deg);
+    }
+    .circle-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 10;
+    }
+    .circle-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.8s ease-in-out;
+    }
+    .progress-text {
+      position: absolute;
+      transform: translateY(53px);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--text-primary);
+    }
+    .progress-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+    }
+    .stat-box {
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Ders İlerleme Barları */
+    .subject-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .subject-progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sub-prog-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .sub-prog-bar-container {
+      height: 6px;
+      background: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .sub-prog-bar {
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* Arama ve Filtreleme */
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .filter-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-pill {
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ── SAĞ PANEL (ANA İÇERİK) ── */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Konu Dağılım Tablosu Kartı */
+    .info-header {
+      background: linear-gradient(135deg, #1e1b4b, #311042);
+      color: white;
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .info-header-glow {
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .info-header h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .info-header p {
+      font-size: 13.5px;
+      opacity: 0.85;
+      max-width: 700px;
+    }
+
+    /* Yapay Zeka Koçluk Kartı */
+    .ai-advice-card {
+      background: linear-gradient(135deg, #fdf4ff, #fae8ff);
+      border: 1px solid #f0abfc;
+      border-radius: var(--radius);
+      padding: 20px;
+      color: #701a75;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    [data-theme="dark"] .ai-advice-card {
+      background: linear-gradient(135deg, #1e152a, #2a103c);
+      border-color: #a21caf;
+      color: #f5d0fe;
+    }
+    .ai-advice-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-advice-body {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Ders Konuları Akordeon/Tablo */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .kpss-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    .kpss-table th {
+      background: var(--bg-main);
+      padding: 12px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .kpss-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+    .kpss-table tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* ── STICKY HAFTA NAVİGASYONU ── */
+    .week-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 0;
+      margin: -24px -24px 10px -24px;
+      padding-left: 24px;
+      padding-right: 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none; /* Firefox */
+      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    [data-theme="dark"] .week-nav {
+      background: rgba(18, 24, 36, 0.85);
+    }
+    .week-nav::-webkit-scrollbar {
+      display: none; /* Safari & Chrome */
+    }
+    .week-nav-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .week-nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .week-nav-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ── PROGRAM HAFTA BLOKLARI ── */
+    .week-block {
+      margin-bottom: 32px;
+      scroll-margin-top: 80px;
+    }
+    .week-header {
+      font-size: 18px;
+      padding: 14px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-bottom: 3px solid var(--primary);
+      border-radius: var(--radius) var(--radius) 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .week-header span.dates {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── GÜNLÜK SATIR KARTLARI ── */
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .day-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--text-muted);
+    }
+    .day-card.completed {
+      border-color: var(--success);
+    }
+    .day-card.completed .day-header {
+      background: rgba(16, 185, 129, 0.03);
+    }
+    .day-card.holiday {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+    }
+    .day-card.exam {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .day-header {
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .day-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .day-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .day-checkbox svg {
+      width: 14px;
+      height: 14px;
+      stroke: white;
+      stroke-width: 3;
+      fill: none;
+      display: none;
+    }
+    .day-card.completed .day-checkbox {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .day-card.completed .day-checkbox svg {
+      display: block;
+    }
+    .day-title {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .day-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .day-phase-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+    .day-meta-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .note-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: none;
+    }
+
+    /* Gün Görevleri Bölümü */
+    .day-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slot-row {
+      display: grid;
+      grid-template-columns: 24px 100px 110px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+    .slot-row:hover {
+      border-color: var(--border-color);
+    }
+    .slot-row.completed {
+      opacity: 0.7;
+      background: var(--bg-card);
+    }
+    .slot-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot-checkbox svg {
+      width: 12px;
+      height: 12px;
+      stroke: white;
+      stroke-width: 3;
+      fill: none;
+      display: none;
+    }
+    .slot-row.completed .slot-checkbox {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .slot-row.completed .slot-checkbox svg {
+      display: block;
+    }
+    .slot-time {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .slot-badge {
+      display: inline-block;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+    .slot-desc {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* Renk Tanımlamaları */
+    .bg-turkce { background-color: var(--color-turkce); }
+    .bg-mat { background-color: var(--color-mat); }
+    .bg-tarih { background-color: var(--color-tarih); }
+    .bg-cografya { background-color: var(--color-cografya); }
+    .bg-vatan { background-color: var(--color-vatan); }
+    .bg-guncel { background-color: var(--color-guncel); }
+    .bg-tekrar { background-color: var(--color-tekrar); }
+
+    .color-pill-turkce { background-color: var(--color-turkce-bg); color: var(--color-turkce); }
+    .color-pill-mat { background-color: var(--color-mat-bg); color: var(--color-mat); }
+    .color-pill-tarih { background-color: var(--color-tarih-bg); color: var(--color-tarih); }
+    .color-pill-cografya { background-color: var(--color-cografya-bg); color: var(--color-cografya); }
+    .color-pill-vatan { background-color: var(--color-vatan-bg); color: var(--color-vatan); }
+    .color-pill-guncel { background-color: var(--color-guncel-bg); color: var(--color-guncel); }
+    .color-pill-tekrar { background-color: var(--color-tekrar-bg); color: var(--color-tekrar); }
+
+    /* Günlük Not Bölümü */
+    .day-note-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+    .note-textarea {
+      width: 100%;
+      height: 60px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .note-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* Tatil ve Sınav Kart İçerikleri */
+    .holiday-content, .exam-content {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .holiday-content { color: var(--warning); }
+    .exam-content { color: var(--danger); font-weight: 700; }
+
+    /* Yükleme Animasyonu (Pulse) */
+    .loading-pulse {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: white;
+      animation: pulse-animation 1.2s infinite ease-in-out;
+    }
+    @keyframes pulse-animation {
+      0%, 100% { transform: scale(0.6); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ── AYARLAR MODAL PANELI ── */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-control {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 13px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+    }
+
+    /* ── YAZDIRMA / PDF ÇIKTISI TASARIMI ── */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        font-size: 11px;
+      }
+      .app-container {
+        display: block;
+        padding: 0;
+      }
+      header, aside, .week-nav, .day-note-section, .btn, svg, .day-checkbox, .slot-checkbox, .day-meta-icons, .ai-advice-card {
+        display: none !important;
+      }
+      .week-block {
+        page-break-inside: avoid;
+        margin-bottom: 20px;
+      }
+      .week-header {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: black !important;
+        box-shadow: none;
+      }
+      .day-card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        background: white !important;
+        page-break-inside: avoid;
+      }
+      .day-card.completed {
+        border-color: #cbd5e1 !important;
+      }
+      .slot-row {
+        grid-template-columns: 80px 100px 1fr;
+        border: 1px solid #f1f5f9;
+        background: white !important;
+        opacity: 1 !important;
+      }
+      .slot-checkbox {
+        display: none;
+      }
+      .slot-badge {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        background: transparent !important;
+        color: black !important;
+      }
+    }
+
+    /* ── GEÇİKMİŞ (PAST-DUE) PROGRAM STİLLERİ ── */
+    .day-card.past-due-day {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15), var(--shadow-sm);
+    }
+    .day-card.past-due-day .day-header {
+      background: rgba(239, 68, 68, 0.03);
+    }
+    [data-theme="dark"] .day-card.past-due-day .day-header {
+      background: rgba(239, 68, 68, 0.06);
+    }
+    .slot-row.past-due-slot {
+      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.02);
+    }
+    [data-theme="dark"] .slot-row.past-due-slot {
+      background: rgba(239, 68, 68, 0.04);
+    }
+    .slot-row.past-due-slot:hover {
+      border-color: var(--danger);
+    }
+    .slot-row.past-due-slot .slot-time {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* ── MOBİL VE TABLET DÜZENİ (DRAWER VE RESPONSIVE) ── */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .sidebar-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .mobile-menu-btn {
+      display: none !important;
+    }
+    .sidebar-close-header {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      .mobile-menu-btn {
+        display: inline-flex !important;
+      }
+      .app-container {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      aside {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 320px;
+        height: 100vh;
+        background: var(--bg-card);
+        z-index: 95;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-lg);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+      }
+      aside.active {
+        transform: translateX(0);
+      }
+      .sticky-sidebar {
+        height: 100%;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 20px;
+        padding-bottom: 80px;
+        position: static;
+      }
+      .sidebar-close-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .week-nav {
+        margin: -16px -16px 10px -16px;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+      .week-nav-btn {
+        padding: 6px 12px;
+        font-size: 11.5px;
+      }
+      .day-info {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      .day-phase-badge {
+        order: 3;
+        width: 100%;
+        text-align: center;
+      }
+      .past-due-badge {
+        order: 4;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-logo h1 {
+        font-size: 18px;
+      }
+      .header-logo p {
+        font-size: 9.5px;
+      }
+      .header-logo svg {
+        width: 28px;
+        height: 28px;
+      }
+      .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .btn-print-text {
+        display: none;
+      }
+      
+      /* Slot Grid layout ve mobil görünüm optimizasyonu */
+      .slot-row {
+        grid-template-columns: 24px 1fr;
+        grid-template-rows: auto auto;
+        gap: 8px 12px;
+        align-items: start;
+        padding: 10px;
+      }
+      .slot-row > :nth-child(1) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: center;
+      }
+      .slot-row > :nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .slot-row > :nth-child(3) {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+      .slot-row > :nth-child(4) {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay Backdrop for Mobile Drawer -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebarDrawer()"></div>
+
+  <div class="app-container">
+    
+    <!-- ── HEADER ── -->
+    <header>
+      <div class="header-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+        </svg>
+        <div>
+          <h1>KPSS 2026 Akıllı Planlayıcı</h1>
+          <p style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Gemini AI Plan Asistanı & İlerleme Veritabanı</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Mobile Menu Toggle Button -->
+        <button class="btn btn-icon mobile-menu-btn" onclick="toggleSidebarDrawer()" title="Plan Paneli Menüsü">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-10 0h12v4H6v-4z"/></svg>
+          <span class="btn-print-text">Yazdır / PDF Kaydet</span>
+        </button>
+        <button class="btn btn-icon" id="theme-toggle" onclick="toggleTheme()" title="Temayı Değiştir">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="theme-light-icon"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── SOL PANEL (SIDEBAR) ── -->
+    <aside id="app-sidebar">
+      <div class="sticky-sidebar">
+        <!-- Mobile close header (Hidden on desktop) -->
+        <div class="sidebar-close-header" style="display: none;">
+          <h3 style="font-size: 16px; color: var(--primary);">✨ Plan Seçenekleri</h3>
+          <button class="btn btn-icon" onclick="closeSidebarDrawer()" style="padding: 6px;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        
+        <!-- Gemini AI Plan Asistanı Giriş Kartı -->
+        <div class="card" style="border: 1.5px solid var(--primary);">
+          <div class="card-title" style="color: var(--primary);">
+            <span>✨ Gemini AI Plan Asistanı</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.4;">Hedefinizi veya günlük kısıtlamalarınızı yazarak yapay zekanın tüm çalışma planını ve tarihlerinizi otomatik yeniden yapılandırmasını sağlayın.</p>
+          
+          <div class="filter-group" style="gap: 10px;">
+            <div class="form-group">
+              <label style="font-size: 11px; display: flex; justify-content: space-between;">
+                <span>Gemini API Key</span>
+                <a href="https://aistudio.google.com/" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: none;">Key Al (Ücretsiz)</a>
+              </label>
+              <input type="password" id="gemini-api-key" class="form-control" placeholder="AI Studio API Anahtarınızı girin..." style="font-size: 12px;" onchange="saveApiKey()">
+            </div>
+            
+            <div class="form-group">
+              <label style="font-size: 11px;">Hedefleriniz & Çalışma Stiliniz</label>
+              <textarea id="ai-prompt" class="note-textarea" style="height: 80px; font-size: 12px;" placeholder="Örn: Çalışıyorum. Hafta içi sadece 19:00 - 22:00 çalışabilirim. Matematik temelim zayıf, Tarih dersini hızlı bitirmek istiyorum."></textarea>
+            </div>
+            
+            <button class="btn btn-primary" id="ai-submit-btn" style="width: 100%; font-size: 12.5px; height: 38px;" onclick="generatePlanWithAI()">
+              ✨ AI ile Planı Güncelle
+            </button>
+            <div id="ai-error" style="color: var(--danger); font-size: 11px; font-weight: 600; line-height: 1.3; display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Çalışma Modu Kartı -->
+        <div class="card">
+          <div class="card-title">
+            <span>Çalışma Şablonu</span>
+          </div>
+          <div class="mode-selector-group">
+            <button class="mode-btn active" id="mode-btn-2ders" onclick="setStudyMode('2ders')">🎯 2 Ders</button>
+            <button class="mode-btn" id="mode-btn-4ders" onclick="setStudyMode('4ders')">⚖️ 4 Ders</button>
+            <button class="mode-btn" id="mode-btn-custom" onclick="setStudyMode('custom')" style="display: none;">✨ AI Planı</button>
+          </div>
+        </div>
+
+        <!-- İlerleme Özeti Kartı -->
+        <div class="card">
+          <div class="card-title">
+            <span>Genel İlerleme Durumu</span>
+          </div>
+          <div class="progress-widget">
+            <div class="progress-text" id="progress-percent">0%</div>
+            <svg class="circle-svg">
+              <circle class="circle-bg" cx="75" cy="75" r="70"></circle>
+              <circle class="circle-progress" id="circle-progress" cx="75" cy="75" r="70"></circle>
+            </svg>
+            
+            <div class="progress-stats">
+              <div class="stat-box" style="border-right: 1px solid var(--border-color);">
+                <div class="stat-val" id="days-remaining">0</div>
+                <div class="stat-lbl">Kalan Gün</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="total-hours">0 sa</div>
+                <div class="stat-lbl">Toplam Çalışma</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ders Bazlı İlerleme -->
+        <div class="card">
+          <div class="card-title">Ders İlerlemeleri</div>
+          <div class="subject-progress-list" id="subject-progress-container">
+            <!-- JS tarafından doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Filtreler ve Arama -->
+        <div class="card">
+          <div class="card-title">Programı Süz & Ara</div>
+          <div class="filter-group">
+            <input type="text" id="search-input" class="search-input" placeholder="Konu, ders veya gün ara..." oninput="filterSchedule()">
+            
+            <div class="filter-options" id="status-filters">
+              <div class="filter-pill active" data-filter="all" onclick="setStatusFilter('all')">Tüm Günler</div>
+              <div class="filter-pill" data-filter="todo" onclick="setStatusFilter('todo')">Çalışılacaklar</div>
+              <div class="filter-pill" data-filter="completed" onclick="setStatusFilter('completed')">Tamamlananlar</div>
+            </div>
+            
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 6px;">DERS BAZLI FİLTRE</div>
+            <div class="filter-options" id="subject-filters">
+              <!-- JS ile yüklenecek -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Veritabanı Yedekleme ve Ayarlar -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="card-title" style="font-size: 14px; margin-bottom: 8px;">Veritabanı & Ayarlar</div>
+          <button class="btn" style="width: 100%; justify-content: flex-start;" onclick="openSettings()">
+            ⚙️ Plan Tarihlerini Düzenle
+          </button>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+            <button class="btn" onclick="exportDatabase()" title="Veritabanını Bilgisayara JSON Olarak Kaydet">
+              📥 Yedekle
+            </button>
+            <button class="btn" onclick="triggerImport()" title="JSON Yedeği Veritabanına Yükle">
+              📤 Geri Yükle
+            </button>
+          </div>
+          <input type="file" id="import-file-input" style="display: none;" accept=".json" onchange="importDatabase(event)">
+          
+          <button class="btn btn-danger" style="margin-top: 8px;" onclick="resetAllProgress()" title="Tüm İlerlemeyi Sıfırla">
+            🗑️ Veritabanını Temizle
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ── SAĞ PANEL (ANA İÇERİK) ── -->
+    <main>
+      
+      <!-- Tanıtım & Sınav Konu Dağılım Kartı -->
+      <div class="info-header">
+        <div class="info-header-glow"></div>
+        <h2>🎯 KPSS Genel Yetenek - Genel Kültür Hedef Tablosu</h2>
+        <p style="margin-bottom: 12px;">Sınav 120 sorudan oluşmaktadır. 90+ net hedefi için Türkçe (30 Soru), Matematik (26 Soru), Geometri (4 Soru), Tarih (26 Soru), Coğrafya (21 Soru), Vatandaşlık (9 Soru) ve Güncel Bilgiler (6 Soru) dengeli bir çalışma ile taranacaktır.</p>
+        
+        <button class="btn" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;" onclick="toggleTable()">
+          📋 Sınav Soru Dağılımını & Kritik Konuları Göster/Gizle
+        </button>
+        
+        <!-- Gizlenebilir Müfredat Tablosu -->
+        <div class="table-container" id="kpss-topics-table" style="display: none; margin-top: 20px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px;">
+          <table class="kpss-table" style="color: #cbd5e1;">
+            <thead>
+              <tr>
+                <th style="background: transparent; color: white;">Ders</th>
+                <th style="background: transparent; color: white;">Konu Dağılımı</th>
+                <th style="background: transparent; color: white; text-align: center;">Soru</th>
+                <th style="background: transparent; color: white;">Öncelikli Konular & İpuçları</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge bg-turkce">Türkçe</span></td>
+                <td>Sözcükte Anlam, Cümlede Anlam, Paragraf, Anlatım Biçimleri, Dil Bilgisi, Yazım-Noktalama, Sözel Mantık</td>
+                <td style="text-align: center; font-weight: 700;">30</td>
+                <td>Hergün düzenli 40 paragraf sorusu çözmek zorunludur. Sözel mantıkta tablo kurma kurallarını oturtun.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-mat">Matematik</span></td>
+                <td>Temel Kavramlar, Rasyonel, Eşitsizlik, Mutlak Değer, Üslü-Köklü, Çarpanlara Ayırma, Problemler, Fonksiyonlar, Sayısal Mantık</td>
+                <td style="text-align: center; font-weight: 700;">26</td>
+                <td>En az 20+ net hedefi. Sayı, kesir, yüzde, kâr-zarar ve hareket problemleri sınavın en belirleyici kısmıdır.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-mat" style="background-color: #d97706;">Geometri</span></td>
+                <td>Üçgenler, Dörtgenler, Çokgenler, Çember-Daire, Analitik Geometri, Katı Cisimler</td>
+                <td style="text-align: center; font-weight: 700;">4</td>
+                <td>Özel üçgenler ve çokgenler formüllerini ezber kartlarıyla pekiştirin. Çıkmış provaları mutlaka çözün.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-tarih">Tarih</span></td>
+                <td>İslamiyet Öncesi, İlk Türk-İslam, Osmanlı Devleti Siyasi/Kültür, Kurtuluş Savaşı Hazırlık/Cepheler, Atatürk İnkılapları/Politika, Çağdaş Tarih</td>
+                <td style="text-align: center; font-weight: 700;">26</td>
+                <td>Osmanlı Devleti Kültür/Uygarlığı, Kurtuluş Savaşı Hazırlık ve Atatürk İlkeleri eksiksiz ezberlenmelidir.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-cografya">Coğrafya</span></td>
+                <td>Coğrafi Konum, Yer Şekilleri, İklim, Beşeri Coğrafya, Tarım, Madenler, Sanayi, Ulaşım, Turizm</td>
+                <td style="text-align: center; font-weight: 700;">21</td>
+                <td>Yer şekilleri, iklim ve madenler/sanayi bölümleri ağırlıklıdır. Güncel TÜİK verileri taranacaktır.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-vatan">Vatandaşlık</span></td>
+                <td>Hukuka Giriş, Genel Esaslar, Yasama, Yürütme, Yargı, İdare Hukuku, Uluslararası Kuruluşlar</td>
+                <td style="text-align: center; font-weight: 700;">9</td>
+                <td>Yasama, yürütme ve idari yapı (idare hukuku) kilit noktalardır. TBMM ve Cumhurbaşkanlığı görevlerini oturtun.</td>
+              </tr>
+              <tr>
+                <td><span class="badge bg-guncel">Güncel</span></td>
+                <td>Genel Kültür, Güncel Olaylar, Ödüller, Keşifler, Küresel Gelişmeler</td>
+                <td style="text-align: center; font-weight: 700;">6</td>
+                <td>Son 1 yılın olayları, ödüller, keşifler, tarihi ölümler ve güncel uluslararası gelişmeler.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Yapay Zeka Tavsiye Kutusu -->
+      <div class="ai-advice-card" id="ai-advice-box">
+        <div class="ai-advice-title">
+          <span>🧠 AI Eğitim Koçu Önerileri</span>
+          <button onclick="clearAiAdvice()" style="margin-left: auto; background: none; border: none; cursor: pointer; color: inherit; font-size: 14px; font-weight: bold;">✕ Kapat</button>
+        </div>
+        <div class="ai-advice-body" id="ai-advice-text">
+          <!-- JS tarafından doldurulacak -->
+        </div>
+      </div>
+
+      <!-- Sticky Hafta Navigasyonu -->
+      <div class="week-nav" id="week-nav-container">
+        <!-- JS tarafından doldurulacak -->
+      </div>
+
+      <!-- Gün Gün Çalışma Programı Akışı -->
+      <div id="schedule-container">
+        <div style="padding: 40px; text-align: center; color: var(--text-muted); font-size: 16px;">
+          ⚙️ Veritabanı başlatılıyor, lütfen bekleyin...
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── AYARLAR MODALI ── -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 18px;">Program Ayarlarını Düzenle</h3>
+        <button onclick="closeSettings()" style="background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text-muted);">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="start-date-input">Başlangıç Tarihi</label>
+          <input type="date" id="start-date-input" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="end-date-input">Sınav Tarihi</label>
+          <input type="date" id="end-date-input" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Tatil Günleri Aralığı</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <input type="date" id="holiday-start-input" class="form-control" placeholder="Başlangıç">
+            <input type="date" id="holiday-end-input" class="form-control" placeholder="Bitiş">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeSettings()">İptal</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Planı Güncelle & Yeniden Üret</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── UYGULAMA MANTIĞI VE VERİ MOTORU (INDEXEDDB VE PLAN SEÇENEKLERİ) ── -->
+  <script>
+    // 1. DERS TANIMLARI & METADATA
+    const SUBJECTS = {
+      turkce: { label: "Türkçe", class: "bg-turkce", pillClass: "color-pill-turkce" },
+      mat: { label: "Matematik", class: "bg-mat", pillClass: "color-pill-mat" },
+      tarih: { label: "Tarih", class: "bg-tarih", pillClass: "color-pill-tarih" },
+      cografya: { label: "Coğrafya", class: "bg-cografya", pillClass: "color-pill-cografya" },
+      vatan: { label: "Vatandaşlık", class: "bg-vatan", pillClass: "color-pill-vatan" },
+      guncel: { label: "Güncel", class: "bg-guncel", pillClass: "color-pill-guncel" },
+      tekrar: { label: "Tekrar/Deneme", class: "bg-tekrar", pillClass: "color-pill-tekrar" }
+    };
+
+    // Alt Konu Listeleri (2026 KPSS Güncel Müfredatı)
+    const TOPICS = {
+      turkce: [
+        "Sözcük ve Söz Gruplarında Anlam",
+        "Cümlede Anlam ve Yorumlama",
+        "Paragraf Bilgisi (Paragraf Yorumlama, Ana Düşünce, Yardımcı Düşünce)",
+        "Paragrafta Anlatım Biçimleri ve Düşünceyi Geliştirme Yolları",
+        "Dil Bilgisi: Ses Bilgisi",
+        "Dil Bilgisi: Yazım Kuralları",
+        "Dil Bilgisi: Noktalama İşaretleri",
+        "Dil Bilgisi: Sözcük Türleri (İsim, Sıfat, Zamir, Zarf, Edat, Bağlaç, Ünlem)",
+        "Dil Bilgisi: Sözcüğün Yapısı ve Ekler",
+        "Dil Bilgisi: Cümlenin Ögeleri",
+        "Anlatım Bozuklukları",
+        "Sözel Mantık ve Muhakeme (Tablo Kurma ve Çıkarım)"
+      ],
+      mat: [
+        "Temel Kavramlar ve Çözümleme",
+        "Rasyonel Sayılar ve Ondalık Sayılar",
+        "Basit Eşitsizlikler",
+        "Mutlak Değer",
+        "Üslü Sayılar",
+        "Köklü Sayılar",
+        "Çarpanlara Ayırma",
+        "Denklem Çözme",
+        "Sayı Problemleri",
+        "Yaş Problemleri",
+        "Hareket Problemleri",
+        "Yüzde, Kâr-Zarar ve Faiz Problemleri",
+        "Bağıntı ve Fonksiyonlar",
+        "Kümeler & Olasılık",
+        "Sayısal Mantık & Grafik ve Tablo Yorumlama",
+        "Geometri: Özel Üçgenler",
+        "Geometri: Dörtgenler ve Çokgenler",
+        "Geometri: Çember ve Daire",
+        "Geometri: Analitik Geometri & Katı Cisimler"
+      ],
+      tarih: [
+        "İslamiyet Öncesi Türk Devletleri",
+        "İlk Türk-İslam Devletleri",
+        "Osmanlı Devleti Siyasi Gelişmeleri (Kuruluş, Yükselme, Duraklama, Gerileme)",
+        "Osmanlı Devleti Kültür ve Uygarlığı",
+        "Osmanlı Tarihi - Dağılma Dönemi ve 19. Yüzyıl Islahatları",
+        "Kurtuluş Savaşı Hazırlık Süreci (Kongreler, Genelgeler, I. TBMM)",
+        "Kurtuluş Savaşı Muharebeler Dönemi (Cepheler, Anlaşmalar)",
+        "Atatürk İlkeleri ve İnkılap (Devrim) Tarihi",
+        "Atatürk Dönemi İç ve Dış Politika",
+        "Çağdaş Türk ve Dünya Tarihi"
+      ],
+      cografya: [
+        "Türkiye’nin Coğrafi Konumu",
+        "Türkiye’nin Yer Şekilleri ve Su Varlığı (Dağlar, Ovalar, Göller, Akarsular)",
+        "Türkiye’nin İklimi ve Bitki Örtüsü",
+        "Toprak Yapısı ve Doğal Çevre Özellikleri",
+        "Türkiye’nin Beşeri Coğrafyası (Nüfus, Göç, Yerleşme)",
+        "Tarım ve Ekonomik Faaliyetler",
+        "Madenler, Enerji Kaynakları ve Sanayi",
+        "Ulaşım, Ticaret, Turizm ve Bölgesel Coğrafya"
+      ],
+      vatan: [
+        "Hukuka Giriş (Temel Hukuk Kavramları)",
+        "Anayasa Hukuku - Genel Esaslar",
+        "Anayasa Hukuku - Yasama",
+        "Anayasa Hukuku - Yürütme",
+        "Anayasa Hukuku - Yargı ve Temel Haklar",
+        "İdare Hukuku (İdari Yapı ve Devlet Memurluğu)",
+        "Uluslararası Kuruluşlar"
+      ],
+      guncel: [
+        "Genel Kültür & Güncel Gelişmeler (Nobel, Oscar, Tarihi Keşifler ve Uluslararası Gelişmeler)"
+      ]
+    };
+
+    // Varsayılan Yapılandırma Parametreleri
+    let CONFIG = {
+      startDate: "2026-06-17",
+      endDate: "2026-09-06",
+      holidayStart: "2026-07-16",
+      holidayEnd: "2026-07-18",
+      studyMode: "2ders",
+      activeWeek: 1
+    };
+
+    let activeStatusFilter = "all";
+    let activeSubjectFilter = "";
+    let dbManager = null;
+    let subjectIndices = {
+      turkce: 0,
+      mat: 0,
+      tarih: 0,
+      cografya: 0,
+      vatan: 0,
+      guncel: 0,
+      tekrar: 0
+    };
+
+    // 2. INDEXEDDB VERİTABANI YÖNETİCİSİ SINIFI
+    const DB_NAME = "KPSSPlannerDB_AI";
+    const DB_VERSION = 1;
+
+    class KPSSDatabaseManager {
+      constructor() {
+        this.db = null;
+      }
+
+      init() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+          request.onerror = (e) => reject("DB açma hatası: " + e.target.error);
+
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("config")) {
+              db.createObjectStore("config", { keyPath: "key" });
+            }
+            if (!db.objectStoreNames.contains("progress")) {
+              db.createObjectStore("progress", { keyPath: "dateStr" });
+            }
+          };
+
+          request.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+        });
+      }
+
+      getConfig(key) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve(null);
+          const transaction = this.db.transaction(["config"], "readonly");
+          const store = transaction.objectStore("config");
+          const request = store.get(key);
+          request.onsuccess = (e) => resolve(e.target.result ? e.target.result.value : null);
+          request.onerror = () => resolve(null);
+        });
+      }
+
+      saveConfig(key, value) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve();
+          const transaction = this.db.transaction(["config"], "readwrite");
+          const store = transaction.objectStore("config");
+          store.put({ key: key, value: value });
+          transaction.oncomplete = () => resolve();
+        });
+      }
+
+      getProgress(dateStr) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve({ dateStr: dateStr, completedSlots: [], note: "" });
+          const transaction = this.db.transaction(["progress"], "readonly");
+          const store = transaction.objectStore("progress");
+          const request = store.get(dateStr);
+          request.onsuccess = (e) => resolve(e.target.result || { dateStr: dateStr, completedSlots: [], note: "" });
+          request.onerror = () => resolve({ dateStr: dateStr, completedSlots: [], note: "" });
+        });
+      }
+
+      saveProgress(dateStr, completedSlots, note) {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve();
+          const transaction = this.db.transaction(["progress"], "readwrite");
+          const store = transaction.objectStore("progress");
+          store.put({ dateStr: dateStr, completedSlots: completedSlots, note: note });
+          transaction.oncomplete = () => resolve();
+        });
+      }
+
+      clearAll() {
+        return new Promise((resolve) => {
+          if (!this.db) return resolve();
+          const transaction = this.db.transaction(["config", "progress"], "readwrite");
+          transaction.objectStore("config").clear();
+          transaction.objectStore("progress").clear();
+          transaction.oncomplete = () => resolve();
+        });
+      }
+
+      exportBackup() {
+        return new Promise((resolve) => {
+          const backup = { config: {}, progress: [] };
+          const transaction = this.db.transaction(["config", "progress"], "readonly");
+          
+          transaction.objectStore("config").getAll().onsuccess = (e) => {
+            const list = e.target.result || [];
+            list.forEach(item => {
+              backup.config[item.key] = item.value;
+            });
+          };
+
+          transaction.objectStore("progress").getAll().onsuccess = (e) => {
+            backup.progress = e.target.result || [];
+          };
+
+          transaction.oncomplete = () => {
+            resolve(backup);
+          };
+        });
+      }
+
+      importBackup(backup) {
+        return new Promise((resolve, reject) => {
+          const transaction = this.db.transaction(["config", "progress"], "readwrite");
+          
+          const configStore = transaction.objectStore("config");
+          const progressStore = transaction.objectStore("progress");
+
+          configStore.clear();
+          progressStore.clear();
+
+          if (backup.config) {
+            Object.keys(backup.config).forEach(key => {
+              configStore.put({ key: key, value: backup.config[key] });
+            });
+          }
+
+          if (backup.progress && Array.isArray(backup.progress)) {
+            backup.progress.forEach(item => {
+              progressStore.put(item);
+            });
+          }
+
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = (e) => reject(e.target.error);
+        });
+      }
+    }
+
+    // 3. SAYFA BAŞLANGICI VE DATA MIGRATION
+    window.onload = async function() {
+      dbManager = new KPSSDatabaseManager();
+      try {
+        await dbManager.init();
+        
+        // LocalStorage'dan IndexedDB'ye Veri Taşıma (Migration)
+        await migrateLocalStorageToIndexedDB();
+
+        // Yapılandırma yükle
+        const savedConfig = await dbManager.getConfig("kpss_config");
+        if (savedConfig) {
+          CONFIG = savedConfig;
+          // 2026 KPSS müfredatı versiyon yükseltme (v2) kontrolü
+          if (!CONFIG.topics || !CONFIG.topicsVersion || CONFIG.topicsVersion < 2) {
+            CONFIG.topics = JSON.parse(JSON.stringify(TOPICS));
+            CONFIG.topicsVersion = 2;
+          }
+          if (CONFIG.activeWeek === undefined) {
+            CONFIG.activeWeek = 1;
+          }
+          await dbManager.saveConfig("kpss_config", CONFIG);
+        } else {
+          CONFIG.topics = JSON.parse(JSON.stringify(TOPICS));
+          CONFIG.activeWeek = 1;
+          CONFIG.topicsVersion = 2;
+          await dbManager.saveConfig("kpss_config", CONFIG);
+        }
+
+        // Gemini API Key yükle
+        const apiKey = await dbManager.getConfig("gemini_api_key");
+        if (apiKey) {
+          document.getElementById("gemini-api-key").value = apiKey;
+        }
+
+        // Yapay Zeka Tavsiyesi yükle
+        const aiAdvice = await dbManager.getConfig("ai_advice");
+        if (aiAdvice) {
+          showAiAdviceUI(aiAdvice);
+        }
+
+        updateModeUI();
+
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          updateThemeToggleIcon(true);
+        }
+
+        buildSubjectFilters();
+        await generateAndRenderSchedule();
+        checkTimeStatus();
+        setInterval(checkTimeStatus, 60000);
+
+      } catch (err) {
+        console.error("Veritabanı başlatma hatası:", err);
+        document.getElementById("schedule-container").innerHTML = `
+          <div style="padding:40px; color:var(--danger); text-align:center;">
+            <h3>Veritabanı Başlatılamadı!</h3>
+            <p>${err.toString()}</p>
+          </div>
+        `;
+      }
+    };
+
+    // Migration
+    async function migrateLocalStorageToIndexedDB() {
+      const oldConfig = localStorage.getItem("kpss_config");
+      const oldProgress = localStorage.getItem("kpss_progress");
+
+      if (oldConfig || oldProgress) {
+        console.log("Migration tetikleniyor...");
+        if (oldConfig) {
+          try {
+            const parsedConfig = JSON.parse(oldConfig);
+            await dbManager.saveConfig("kpss_config", parsedConfig);
+            localStorage.removeItem("kpss_config");
+          } catch(e) { console.error(e); }
+        }
+        if (oldProgress) {
+          try {
+            const parsedProgress = JSON.parse(oldProgress);
+            for (const dateStr of Object.keys(parsedProgress)) {
+              const item = parsedProgress[dateStr];
+              await dbManager.saveProgress(dateStr, item.completedSlots || [], item.note || "");
+            }
+            localStorage.removeItem("kpss_progress");
+          } catch(e) { console.error(e); }
+        }
+      }
+    }
+
+    // 4. TAKVİM VE PROGRAM MOTORU
+    async function generateAndRenderSchedule() {
+      // Her oluşturmada ders sayaçlarını sıfırla
+      subjectIndices = {
+        turkce: 0,
+        mat: 0,
+        tarih: 0,
+        cografya: 0,
+        vatan: 0,
+        guncel: 0,
+        tekrar: 0
+      };
+
+      const start = new Date(CONFIG.startDate);
+      const end = new Date(CONFIG.endDate);
+      const holStart = new Date(CONFIG.holidayStart);
+      const holEnd = new Date(CONFIG.holidayEnd);
+
+      const daysList = [];
+      let current = new Date(start);
+
+      while (current <= end) {
+        daysList.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+
+      const container = document.getElementById("schedule-container");
+      const weekNav = document.getElementById("week-nav-container");
+      container.innerHTML = "";
+      weekNav.innerHTML = "";
+
+      // Tüm Haftalar Navigasyon Butonu
+      const allBtn = document.createElement("div");
+      allBtn.className = `week-nav-btn ${CONFIG.activeWeek === 'all' ? 'active' : ''}`;
+      allBtn.innerText = `Tüm Haftalar`;
+      allBtn.setAttribute("data-week", "all");
+      allBtn.onclick = async function() {
+        CONFIG.activeWeek = "all";
+        await dbManager.saveConfig("kpss_config", CONFIG);
+        filterSchedule();
+      };
+      weekNav.appendChild(allBtn);
+
+      let studyDayCount = 0;
+      let currentWeekIndex = 1;
+      let currentWeekDays = [];
+
+      async function renderWeekBlock(weekNum, days) {
+        if (days.length === 0) return;
+        
+        const startDayStr = formatDateCompact(days[0]);
+        const endDayStr = formatDateCompact(days[days.length - 1]);
+        
+        // Navigasyon Butonu
+        const navBtn = document.createElement("div");
+        const isActiveWeek = CONFIG.activeWeek === weekNum;
+        navBtn.className = `week-nav-btn ${isActiveWeek ? 'active' : ''}`;
+        navBtn.innerText = `Hafta ${weekNum}`;
+        navBtn.setAttribute("data-week", weekNum);
+        navBtn.onclick = async function() {
+          CONFIG.activeWeek = weekNum;
+          await dbManager.saveConfig("kpss_config", CONFIG);
+          filterSchedule();
+          
+          // Mobilde tıklanınca içeriğe hafifçe odaklan
+          const target = document.getElementById(`week-${weekNum}`);
+          if (target && window.innerWidth <= 768) {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        };
+        weekNav.appendChild(navBtn);
+
+        // Hafta Kartı
+        const weekBlock = document.createElement("div");
+        weekBlock.className = "week-block";
+        weekBlock.id = `week-${weekNum}`;
+        weekBlock.innerHTML = `
+          <div class="week-header">
+            <span>Hafta ${weekNum} – Çalışma Dönemi</span>
+            <span class="dates">${startDayStr} – ${endDayStr}</span>
+          </div>
+        `;
+
+        for (const day of days) {
+          const dateStr = formatDateISO(day);
+          const isHoliday = day >= holStart && day <= holEnd;
+          const isExam = dateStr === formatDateISO(end);
+          
+          let dayCard = document.createElement("div");
+          dayCard.id = `day-${dateStr}`;
+          dayCard.className = "day-card";
+          dayCard.setAttribute("data-date", dateStr);
+
+          const savedDay = await dbManager.getProgress(dateStr);
+
+          if (isHoliday) {
+            dayCard.className += " holiday";
+            dayCard.innerHTML = `
+              <div class="day-header">
+                <div class="day-info">
+                  <span class="day-title">🏖️ Dinlenme Günü</span>
+                  <span class="day-date">${formatDateFriendly(day)}</span>
+                </div>
+              </div>
+              <div class="holiday-content">
+                <span>Kitap açmak, soru çözmek yok. Zihinsel olarak tamamen dinlenin ve motive olun!</span>
+              </div>
+            `;
+          } else if (isExam) {
+            dayCard.className += " exam";
+            dayCard.innerHTML = `
+              <div class="day-header">
+                <div class="day-info">
+                  <span class="day-title" style="font-weight: 800; font-size: 16px;">🎯 SINAV GÜNÜ</span>
+                  <span class="day-date">${formatDateFriendly(day)}</span>
+                </div>
+              </div>
+              <div class="exam-content">
+                <span>Başarılar! Emeklerinizin karşılığını alma vakti. Kendinize güvenin!</span>
+              </div>
+            `;
+          } else {
+            studyDayCount++;
+            
+            let phaseText = "Konu & Temel";
+            let phaseNum = 1;
+            if (studyDayCount > 55) {
+              phaseText = "Deneme & Branş Tekrarları";
+              phaseNum = 3;
+            } else if (studyDayCount > 28) {
+              phaseText = "Problemler & Gelişmiş Konular";
+              phaseNum = 2;
+            }
+            if (day >= new Date(end.getTime() - 6 * 24 * 60 * 60 * 1000)) {
+              phaseText = "Hafif Tempo / Prova";
+              phaseNum = 4;
+            }
+
+            const slots = generateSlotsForDay(day, studyDayCount, phaseNum);
+            dayCard.setAttribute("data-subjects", slots.map(s => s.subject).join(","));
+
+            let slotsHtml = "";
+            slots.forEach((slot, index) => {
+              const isSlotDone = savedDay.completedSlots.includes(index);
+              slotsHtml += `
+                <div class="slot-row ${isSlotDone ? 'completed' : ''}" data-index="${index}" data-subject="${slot.subject}">
+                  <div class="slot-checkbox" onclick="toggleSlot('${dateStr}', ${index}, event)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                  </div>
+                  <div class="slot-time">${slot.time} <span class="slot-past-due-warning" style="display: none; color: var(--danger); font-size: 11px; margin-left: 4px;">⚠️</span></div>
+                  <div><span class="slot-badge ${SUBJECTS[slot.subject].pillClass}">${SUBJECTS[slot.subject].label}</span></div>
+                  <div class="slot-desc">${slot.desc}</div>
+                </div>
+              `;
+            });
+
+            const hasNote = savedDay.note && savedDay.note.trim() !== "";
+            const isDayCompleted = savedDay.completedSlots.length === slots.length && slots.length > 0;
+            if (isDayCompleted) dayCard.className += " completed";
+
+            dayCard.innerHTML = `
+              <div class="day-header" onclick="toggleDayDetails('${dateStr}')">
+                <div class="day-info">
+                  <div class="day-checkbox" onclick="toggleWholeDay('${dateStr}', ${slots.length}, event)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                  </div>
+                  <div>
+                    <span class="day-title">Gün ${studyDayCount} – ${formatDateDayName(day)}</span>
+                    <span class="day-date">${formatDateFriendly(day)}</span>
+                  </div>
+                  <span class="day-phase-badge">Aşama ${phaseNum}: ${phaseText}</span>
+                  <span class="past-due-badge" id="past-due-badge-${dateStr}" style="display: none; background-color: var(--danger-bg); color: var(--danger); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--danger);">⚠️ Süresi Geçti (Eksik)</span>
+                </div>
+                <div class="day-meta-icons">
+                  <div class="note-indicator" id="note-dot-${dateStr}" style="display: ${hasNote ? 'block' : 'none'};"></div>
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transform: rotate(180deg); transition: transform 0.2s;" id="arrow-${dateStr}"><path d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
+              <div class="day-content" id="content-${dateStr}">
+                ${slotsHtml}
+                <div class="day-note-section">
+                  <textarea id="note-${dateStr}" class="note-textarea" placeholder="Bu güne özel çalışma notları ekle (örn: Geometri formülleri, yanlış soru analiz notları...)" onchange="saveDayNote('${dateStr}')">${savedDay.note || ''}</textarea>
+                </div>
+              </div>
+            `;
+          }
+
+          weekBlock.appendChild(dayCard);
+        }
+
+        container.appendChild(weekBlock);
+      }
+
+      for (let i = 0; i < daysList.length; i++) {
+        const day = daysList[i];
+        currentWeekDays.push(day);
+        const dayOfWeek = day.getDay();
+
+        if (dayOfWeek === 0 || i === daysList.length - 1) {
+          await renderWeekBlock(currentWeekIndex, currentWeekDays);
+          currentWeekDays = [];
+          currentWeekIndex++;
+        }
+      }
+
+      updateOverallProgress();
+      filterSchedule(); // Apply visual week-by-week filtering on render
+    }
+
+    // 5. SEÇİLEN MODA GÖRE DERS BAZLI SLOT ÜRETİCİ
+    function generateSlotsForDay(date, studyDayIndex, phaseNum) {
+      const dayOfWeek = date.getDay(); // 0: Pazar, 1: Pazartesi, ..., 5: Cuma, 6: Cumartesi
+      
+      // Eğer CONFIG.slotsConfig varsa ve studyMode 'custom' ise dinamik şablonu çalıştır
+      if (CONFIG.studyMode === "custom" && CONFIG.slotsConfig) {
+        const dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        const dayName = dayNames[dayOfWeek];
+        
+        let slotsTemplate = [];
+        if (CONFIG.slotsConfig[dayName]) {
+          slotsTemplate = CONFIG.slotsConfig[dayName];
+        } else {
+          // Fallback to legacy format
+          if (dayOfWeek === 5 && CONFIG.slotsConfig.friday) {
+            slotsTemplate = CONFIG.slotsConfig.friday;
+          } else if ((dayOfWeek === 0 || dayOfWeek === 6) && CONFIG.slotsConfig.weekend) {
+            slotsTemplate = CONFIG.slotsConfig.weekend;
+          } else {
+            slotsTemplate = CONFIG.slotsConfig.weekday || [];
+          }
+        }
+
+        // Şablonu somut verilere dönüştür
+        return slotsTemplate.map(slot => {
+          let finalSubject = slot.subject;
+          
+          // Geriye dönük uyumluluk
+          if (finalSubject === "{verbalSubjectKey}") {
+            const rotation = ["tarih", "cografya", "tarih", "vatan", "cografya", "tarih", "guncel", "vatan"];
+            finalSubject = rotation[(studyDayIndex - 1) % rotation.length];
+          }
+
+          // Ders eşleştirme ve normalizasyon
+          if (!SUBJECTS[finalSubject]) {
+            const normalization = {
+              "turkce": "turkce", "türkçe": "turkce",
+              "mat": "mat", "matematik": "mat",
+              "tarih": "tarih",
+              "cografya": "cografya", "coğrafya": "cografya",
+              "vatan": "vatan", "vatandaşlık": "vatan", "vatandaslik": "vatan",
+              "guncel": "guncel", "güncel": "guncel",
+              "tekrar": "tekrar", "mola": "tekrar", "dinlenme": "tekrar"
+            };
+            const normalized = normalization[String(finalSubject).toLowerCase()];
+            if (normalized && SUBJECTS[normalized]) {
+              finalSubject = normalized;
+            } else {
+              finalSubject = "tekrar";
+            }
+          }
+
+          let finalDesc = slot.desc;
+
+          // Dinamik konu yerleştirme yardımcı fonksiyonu
+          function getNextTopic(sub) {
+            const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
+            if (topicsList && topicsList.length > 0) {
+              const idx = subjectIndices[sub] || 0;
+              const topic = topicsList[idx % topicsList.length];
+              subjectIndices[sub] = idx + 1;
+              return topic;
+            }
+            return "";
+          }
+
+          // Placeholder'ları değiştir
+          if (finalDesc.includes("{topic}")) {
+            const topic = getNextTopic(finalSubject);
+            finalDesc = finalDesc.replace(/{topic}/g, topic);
+          }
+          if (finalDesc.includes("{trTopic}")) {
+            const topic = getNextTopic("turkce");
+            finalDesc = finalDesc.replace(/{trTopic}/g, topic);
+          }
+          if (finalDesc.includes("{matTopic}")) {
+            const topic = getNextTopic("mat");
+            finalDesc = finalDesc.replace(/{matTopic}/g, topic);
+          }
+          if (finalDesc.includes("{verbalTopic}")) {
+            const rotation = ["tarih", "cografya", "tarih", "vatan", "cografya", "tarih", "guncel", "vatan"];
+            const verbalSub = rotation[(studyDayIndex - 1) % rotation.length];
+            const topic = getNextTopic(verbalSub);
+            finalDesc = finalDesc.replace(/{verbalTopic}/g, topic);
+            finalDesc = finalDesc.replace(/{verbalSubject}/g, SUBJECTS[verbalSub] ? SUBJECTS[verbalSub].label : "Sözel Ders");
+          }
+
+          return {
+            time: slot.time,
+            subject: finalSubject,
+            desc: finalDesc
+          };
+        });
+      }
+
+      // Varsayılan Şablonlar
+      const dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const dayName = dayNames[dayOfWeek];
+
+      // Ortak Konu Çözücüler
+      function getNextTopic(sub) {
+        const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
+        if (topicsList && topicsList.length > 0) {
+          const idx = subjectIndices[sub] || 0;
+          const topic = topicsList[idx % topicsList.length];
+          subjectIndices[sub] = idx + 1;
+          return topic;
+        }
+        return "";
+      }
+
+
+
+      // Aşama 4 (Son Hafta Prova Süreci)
+      if (phaseNum === 4) {
+        if (dayOfWeek === 4 || dayOfWeek === 5) { // Son Perşembe & Cuma
+          return [
+            { time: "16:00 - 17:30", subject: "tekrar", desc: "Hafif Tempo: Genel Formül, Mahkeme Yetkileri & Tarih Ezber Kartları Son Okuma" },
+            { time: "17:30 - 17:40", subject: "tekrar", desc: "Mola / Dinlenme" },
+            { time: "17:40 - 22:30", subject: "tekrar", desc: "DİNLENME: Ağır ders yükü veya yeni konu açma kesinlikle yasaktır! Kendinizi dinlendirin." }
+          ];
+        }
+        if (dayOfWeek === 0) { // Son Pazar
+          return [
+            { time: "07:00 - 08:00", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
+            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
+            { time: "08:10 - 11:30", subject: "mat", desc: "Matematik: Çıkmış sınav soruları üzerinden son provalar" },
+            { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Dinlenme" },
+            { time: "12:30 - 15:30", subject: "tekrar", desc: "Genel Tekrar: Tarih/Coğrafya/Anayasa kilit notları son tarama" },
+            { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
+            { time: "15:40 - 17:00", subject: "guncel", desc: "Güncel Bilgiler: Son 1 yılın gelişmeleri ve genel kültür son bakış" }
+          ];
+        }
+        // Son Hafta İçi
+        return [
+          { time: "16:00 - 17:00", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
+          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+          { time: "17:10 - 19:30", subject: "mat", desc: "Matematik: Kolay-orta seviye çıkmış sorular üzerinden pratik" },
+          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
+          { time: "19:40 - 22:00", subject: "tekrar", desc: "Son Okuma: Kendi çıkardığınız kilit özet notları son kez okuyun" },
+          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
+          { time: "22:10 - 22:30", subject: "guncel", desc: "Güncel Bilgiler: Son 1 yılın önemli zirveleri, ödülleri ve keşiflerine son bakış" }
+        ];
+      }
+
+      // Cuma Günü (Branş / Mini Deneme & Analiz Günü)
+      if (dayOfWeek === 5 && phaseNum < 4) {
+        return [
+          { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
+          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+          { time: "17:10 - 19:30", subject: "tekrar", desc: "Haftalık Konu Tekrarı: Hafta boyu takıldığınız kavramları ve soru çözümlerini gözden geçirin" },
+          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
+          { time: "19:40 - 22:00", subject: "tekrar", desc: "KPSS Branş veya Mini Deneme Sınavı (Gerçek sınav süreli çözüm)" },
+          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
+          { time: "22:10 - 22:30", subject: "tekrar", desc: "Deneme Analizi: Hatalı/boş soruların çözümlerine bakılması ve eksik listesi çıkarma" }
+        ];
+      }
+
+      if (CONFIG.studyMode === "2ders") {
+        const rotationPairs = [
+          { sub1: "mat", sub2: "cografya", label1: "Matematik", label2: "Coğrafya" },
+          { sub1: "turkce", sub2: "tarih", label1: "Türkçe (Dil Bilgisi)", label2: "Tarih" },
+          { sub1: "mat", sub2: "cografya", label1: "Matematik", label2: "Coğrafya" },
+          { sub1: "turkce", sub2: "tarih", label1: "Türkçe (Dil Bilgisi)", label2: "Tarih" },
+          { sub1: "mat", sub2: "vatan", label1: "Matematik", label2: "Vatandaşlık" },
+          { sub1: "turkce", sub2: "guncel", label1: "Türkçe (Dil Bilgisi)", label2: "Güncel Bilgiler" }
+        ];
+
+        const currentPair = rotationPairs[(studyDayIndex - 1) % rotationPairs.length];
+        
+        let sub1Subject = currentPair.sub1;
+        let sub1Topic = "";
+        let sub1SoruHedefi = "";
+        
+        // Türkçe dil bilgisi konularının bitip bitmediğini kontrol et
+        const trTopicsList = (CONFIG.topics && CONFIG.topics.turkce) ? CONFIG.topics.turkce : TOPICS.turkce;
+        const currentTrIndex = subjectIndices["turkce"] || 0;
+        const isTrFinished = currentTrIndex >= trTopicsList.length;
+
+        if (currentPair.sub1 === "turkce" && isTrFinished) {
+          // Dil bilgisi bittiyse: Türkçe karma soru çözümü ve ekstra Tarih/Coğrafya arasında dön
+          const cycleNum = Math.floor(studyDayIndex / 2);
+          if (cycleNum % 2 === 0) {
+            sub1Topic = "Karma Soru Çözüm Kampı";
+            sub1SoruHedefi = "40";
+          } else {
+            if (cycleNum % 4 === 1) {
+              sub1Subject = "tarih";
+              sub1Topic = getNextTopic("tarih");
+              sub1SoruHedefi = "40";
+            } else {
+              sub1Subject = "cografya";
+              sub1Topic = getNextTopic("cografya");
+              sub1SoruHedefi = "30";
+            }
+          }
+        } else {
+          sub1Topic = getNextTopic(currentPair.sub1);
+        }
+
+        const sub2Subject = currentPair.sub2;
+        const sub2Topic = getNextTopic(currentPair.sub2);
+
+        // Yardımcı Soru ve Etiket Yardımcıları
+        const getSoruHedefi = (sub) => {
+          if (sub === "mat") return "30";
+          if (sub === "turkce") return "30";
+          if (sub === "tarih") return "40";
+          if (sub === "cografya") return "30";
+          if (sub === "vatan") return "20";
+          if (sub === "guncel") return "15";
+          return "20";
+        };
+
+        const getLabel = (sub, topic) => {
+          if (topic && topic.startsWith("Geometri:")) return "Geometri";
+          return SUBJECTS[sub].label;
+        };
+
+        const getSoruHedefiForTopic = (sub, topic) => {
+          if (topic && topic.startsWith("Geometri:")) return "20";
+          return getSoruHedefi(sub);
+        };
+
+        const sub1Label = getLabel(sub1Subject, sub1Topic);
+        const sub2Label = getLabel(sub2Subject, sub2Topic);
+        const sub1Soru = sub1SoruHedefi || getSoruHedefiForTopic(sub1Subject, sub1Topic);
+        const sub2Soru = getSoruHedefiForTopic(sub2Subject, sub2Topic);
+
+        // Konu ve Soru açıklamalarının detaylandırılması
+        let sub1DescKonu = "";
+        let sub1DescSoru = "";
+        if (sub1Topic === "Karma Soru Çözüm Kampı") {
+          sub1DescKonu = `${sub1Label} Dil Bilgisi: Hatalı konuları hızlı tekrar ve eksik analizi`;
+          sub1DescSoru = `${sub1Label} Karma Soru Çözümü: Dil bilgisi soru bankasından ${sub1Soru} soru ve hata analizi`;
+        } else {
+          sub1DescKonu = `${sub1Label} Konu Çalışması: ${sub1Topic} konu anlatımı ve formül/özet çıkarımı`;
+          sub1DescSoru = `${sub1Label} Soru Çözümü: ${sub1Topic} konusundan ${sub1Soru} soru çözümü ve yanlış analizi`;
+        }
+
+        let sub2DescKonu = `${sub2Label} Konu Çalışması: ${sub2Topic} konu anlatımı ve kilit yerlerin ezberi`;
+        let sub2DescSoru = `${sub2Label} Soru Çözümü: ${sub2Topic} konusundan ${sub2Soru} soru çözümü ve yanlış analizi`;
+
+        if (dayOfWeek === 0) { // Pazar Günü Bölünmüş Program (07:00-11:30 & 12:30-17:00)
+          return [
+            { time: "07:00 - 08:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
+            { time: "08:10 - 09:40", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
+            { time: "09:40 - 09:50", subject: "tekrar", desc: "Mola" },
+            { time: "09:50 - 11:30", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
+            { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
+            { time: "12:30 - 14:00", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
+            { time: "14:00 - 14:10", subject: "tekrar", desc: "Mola" },
+            { time: "14:10 - 15:30", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
+            { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
+            { time: "15:40 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Genel Tekrar / Yanlış Soruların Analizi" }
+          ];
+        }
+        // Hafta İçi & Cumartesi (16:00 - 22:30)
+        return [
+          { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+          { time: "17:10 - 18:20", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
+          { time: "18:20 - 18:30", subject: "tekrar", desc: "Mola" },
+          { time: "18:30 - 19:30", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
+          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
+          { time: "19:40 - 20:50", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
+          { time: "20:50 - 21:00", subject: "tekrar", desc: "Mola" },
+          { time: "21:00 - 22:00", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
+          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
+          { time: "22:10 - 22:30", subject: "tekrar", desc: "Günlük Değerlendirme & Hızlı Tekrar Notları" }
+        ];
+      } else {
+        // 4 Ders Dengeli Şablon (Tüm konular ve soru sayıları dahil)
+        const trTopic = getNextTopic("turkce");
+        const matTopic = getNextTopic("mat");
+        
+        const tarTopicIndex = Math.floor((studyDayIndex - 1) / 2) % TOPICS.tarih.length;
+        const cogTopicIndex = Math.floor((studyDayIndex - 1) / 2) % TOPICS.cografya.length;
+        const vatTopicIndex = Math.floor((studyDayIndex - 1) / 3) % TOPICS.vatan.length;
+        const gncTopicIndex = Math.floor((studyDayIndex - 1) / 3) % TOPICS.guncel.length;
+
+        const getSoruHedefi = (sub) => {
+          if (sub === "mat") return "20";
+          if (sub === "turkce") return "20";
+          if (sub === "tarih") return "30";
+          if (sub === "cografya") return "20";
+          if (sub === "vatan") return "15";
+          if (sub === "guncel") return "10";
+          return "15";
+        };
+
+        const getLabel = (sub, topic) => {
+          if (topic && topic.startsWith("Geometri:")) return "Geometri";
+          return SUBJECTS[sub].label;
+        };
+
+        const getSoruHedefiForTopic = (sub, topic) => {
+          if (topic && topic.startsWith("Geometri:")) return "15";
+          return getSoruHedefi(sub);
+        };
+
+        let slot3Subject = "tarih";
+        const currentTarihTopic = TOPICS.tarih[tarTopicIndex];
+        let slot3Desc = `Tarih Çalışması: ${currentTarihTopic} Konu Tekrarı + ${getSoruHedefi("tarih")} Soru Çözümü`;
+
+        if (studyDayIndex % 2 === 1) {
+          slot3Subject = "cografya";
+          const currentCografyaTopic = TOPICS.cografya[cogTopicIndex];
+          slot3Desc = `Coğrafya Çalışması: ${currentCografyaTopic} (Haritalı Konu Tekrarı) + ${getSoruHedefi("cografya")} Soru Çözümü`;
+        }
+
+        let slot4Subject = "vatan";
+        const currentVatanTopic = TOPICS.vatan[vatTopicIndex];
+        let slot4Desc = `Vatandaşlık Ezberi: ${currentVatanTopic} Konu Anlatımı + ${getSoruHedefi("vatan")} Soru Çözümü`;
+
+        if (studyDayIndex % 3 === 1) {
+          slot4Subject = "guncel";
+          const currentGuncelTopic = TOPICS.guncel[gncTopicIndex];
+          slot4Desc = `Güncel Bilgiler & Genel Kültür: ${currentGuncelTopic} Not Okuması + ${getSoruHedefi("guncel")} Soru Çözümü`;
+        } else if (studyDayIndex % 3 === 2) {
+          slot4Subject = "tekrar";
+          slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+        }
+
+        const matLabel = getLabel("mat", matTopic);
+        const matSoru = getSoruHedefiForTopic("mat", matTopic);
+
+        if (dayOfWeek === 0) { // Pazar Günü Bölünmüş (4 Ders)
+          return [
+            { time: "07:00 - 08:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
+            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
+            { time: "08:10 - 09:45", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
+            { time: "09:45 - 09:55", subject: "tekrar", desc: "Mola" },
+            { time: "09:55 - 11:30", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
+            { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
+            { time: "12:30 - 14:15", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
+            { time: "14:15 - 14:25", subject: "tekrar", desc: "Mola" },
+            { time: "14:25 - 16:00", subject: "tekrar", desc: "Genel Tekrar: Haftalık soru analizleri ve kilit kavram okumaları" },
+            { time: "16:00 - 16:10", subject: "tekrar", desc: "Mola" },
+            { time: "16:10 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Deneme Analizi" }
+          ];
+        }
+
+        // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:30)
+        return [
+          { time: "16:00 - 17:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
+          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+          { time: "17:10 - 18:25", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
+          { time: "18:25 - 18:35", subject: "tekrar", desc: "Mola" },
+          { time: "18:35 - 19:50", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
+          { time: "19:50 - 20:00", subject: "tekrar", desc: "Mola" },
+          { time: "20:00 - 21:15", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
+          { time: "21:15 - 21:25", subject: "tekrar", desc: "Mola" },
+          { time: "21:25 - 22:30", subject: "tekrar", desc: "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma" }
+        ];
+      }
+    }
+
+    // 6. ETKİLEŞİM VE CHECKBOX İŞLEMLERİ
+    async function toggleSlot(dateStr, index, event) {
+      if (event) event.stopPropagation();
+      
+      const savedDay = await dbManager.getProgress(dateStr);
+      const slotIndex = savedDay.completedSlots.indexOf(index);
+
+      if (slotIndex === -1) {
+        savedDay.completedSlots.push(index);
+      } else {
+        savedDay.completedSlots.splice(slotIndex, 1);
+      }
+
+      const dayCard = document.getElementById(`day-${dateStr}`);
+      const slots = dayCard.querySelectorAll(".slot-row");
+      const isCompletedNow = savedDay.completedSlots.length === slots.length;
+
+      const slotRow = dayCard.querySelector(`.slot-row[data-index="${index}"]`);
+      if (slotRow) {
+        slotRow.classList.toggle("completed");
+      }
+
+      if (isCompletedNow) {
+        dayCard.classList.add("completed");
+      } else {
+        dayCard.classList.remove("completed");
+      }
+
+      await dbManager.saveProgress(dateStr, savedDay.completedSlots, savedDay.note);
+      updateOverallProgress();
+      checkTimeStatus();
+    }
+
+    async function toggleWholeDay(dateStr, totalSlots, event) {
+      if (event) event.stopPropagation();
+
+      const dayCard = document.getElementById(`day-${dateStr}`);
+      const savedDay = await dbManager.getProgress(dateStr);
+      const isAlreadyCompleted = savedDay.completedSlots.length === totalSlots;
+
+      if (isAlreadyCompleted) {
+        savedDay.completedSlots = [];
+        dayCard.classList.remove("completed");
+        dayCard.querySelectorAll(".slot-row").forEach(row => row.classList.remove("completed"));
+      } else {
+        savedDay.completedSlots = Array.from({ length: totalSlots }, (_, i) => i);
+        dayCard.classList.add("completed");
+        dayCard.querySelectorAll(".slot-row").forEach(row => row.classList.add("completed"));
+      }
+
+      await dbManager.saveProgress(dateStr, savedDay.completedSlots, savedDay.note);
+      updateOverallProgress();
+      checkTimeStatus();
+    }
+
+    function toggleDayDetails(dateStr) {
+      const content = document.getElementById(`content-${dateStr}`);
+      const arrow = document.getElementById(`arrow-${dateStr}`);
+      if (!content) return;
+
+      if (content.style.display === "none") {
+        content.style.display = "flex";
+        arrow.style.transform = "rotate(180deg)";
+      } else {
+        content.style.display = "none";
+        arrow.style.transform = "rotate(0deg)";
+      }
+    }
+
+    async function saveDayNote(dateStr) {
+      const textarea = document.getElementById(`note-${dateStr}`);
+      const dot = document.getElementById(`note-dot-${dateStr}`);
+      if (!textarea) return;
+
+      const savedDay = await dbManager.getProgress(dateStr);
+      savedDay.note = textarea.value;
+
+      if (textarea.value.trim() !== "") {
+        dot.style.display = "block";
+      } else {
+        dot.style.display = "none";
+      }
+
+      await dbManager.saveProgress(dateStr, savedDay.completedSlots, savedDay.note);
+    }
+
+    // 7. İSTATİSTİKLER VE İLERLEME HESAPLAMA
+    async function updateOverallProgress() {
+      let totalSlotsCount = 0;
+      let completedSlotsCount = 0;
+
+      const subjectTotals = { turkce: 0, mat: 0, tarih: 0, cografya: 0, vatan: 0, guncel: 0, tekrar: 0 };
+      const subjectCompleted = { turkce: 0, mat: 0, tarih: 0, cografya: 0, vatan: 0, guncel: 0, tekrar: 0 };
+
+      const dayCards = document.querySelectorAll(".day-card");
+      for (const card of dayCards) {
+        const dateStr = card.getAttribute("data-date");
+        const slots = card.querySelectorAll(".slot-row");
+        const savedDay = await dbManager.getProgress(dateStr);
+
+        slots.forEach((slot, index) => {
+          totalSlotsCount++;
+          const subject = slot.getAttribute("data-subject");
+          
+          if (subjectTotals[subject] !== undefined) {
+            subjectTotals[subject]++;
+            if (savedDay.completedSlots.includes(index)) {
+              completedSlotsCount++;
+              subjectCompleted[subject]++;
+            }
+          }
+        });
+      }
+
+      const percent = totalSlotsCount > 0 ? Math.round((completedSlotsCount / totalSlotsCount) * 100) : 0;
+      document.getElementById("progress-percent").innerText = `${percent}%`;
+      
+      const circle = document.getElementById("circle-progress");
+      const strokeDashoffset = 440 - (440 * percent) / 100;
+      circle.style.strokeDashoffset = strokeDashoffset;
+
+      const hours = Math.round(completedSlotsCount * 1.5);
+      document.getElementById("total-hours").innerText = `${hours} sa`;
+
+      const today = new Date();
+      const end = new Date(CONFIG.endDate);
+      const diffTime = end - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById("days-remaining").innerText = diffDays > 0 ? diffDays : 0;
+
+      const progressContainer = document.getElementById("subject-progress-container");
+      progressContainer.innerHTML = "";
+      
+      Object.keys(SUBJECTS).forEach(sub => {
+        const total = subjectTotals[sub] || 0;
+        const completed = subjectCompleted[sub] || 0;
+        const subPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        const item = document.createElement("div");
+        item.className = "subject-progress-item";
+        item.innerHTML = `
+          <div class="sub-prog-label">
+            <span>${SUBJECTS[sub].label}</span>
+            <span>${completed}/${total} (${subPercent}%)</span>
+          </div>
+          <div class="sub-prog-bar-container">
+            <div class="sub-prog-bar" style="width: ${subPercent}%; background-color: var(--color-${sub});"></div>
+          </div>
+        `;
+        progressContainer.appendChild(item);
+      });
+    }
+
+    // 8. MOD SEÇİMİ VE UI GÜNCELLEMESİ
+    async function setStudyMode(mode) {
+      if (CONFIG.studyMode === mode) return;
+      CONFIG.studyMode = mode;
+      
+      await dbManager.saveConfig("kpss_config", CONFIG);
+      updateModeUI();
+      await generateAndRenderSchedule();
+      closeSidebarDrawer();
+    }
+
+    function updateModeUI() {
+      document.querySelectorAll(".mode-btn").forEach(btn => btn.classList.remove("active"));
+      if (CONFIG.studyMode === "2ders") {
+        document.getElementById("mode-btn-2ders").classList.add("active");
+      } else if (CONFIG.studyMode === "4ders") {
+        document.getElementById("mode-btn-4ders").classList.add("active");
+      } else if (CONFIG.studyMode === "custom") {
+        const btn = document.getElementById("mode-btn-custom");
+        if (btn) btn.classList.add("active");
+      }
+
+      const customBtn = document.getElementById("mode-btn-custom");
+      if (customBtn) {
+        if (CONFIG.slotsConfig) {
+          customBtn.style.display = "block";
+        } else {
+          customBtn.style.display = "none";
+        }
+      }
+    }
+
+    // 9. İSTEMCİ TABANLI GEMINI YAPAY ZEKA MOTORU
+    async function saveApiKey() {
+      const key = document.getElementById("gemini-api-key").value.trim();
+      await dbManager.saveConfig("gemini_api_key", key);
+    }
+
+    async function generatePlanWithAI() {
+      const apiKey = document.getElementById("gemini-api-key").value.trim();
+      const prompt = document.getElementById("ai-prompt").value.trim();
+      const errorDiv = document.getElementById("ai-error");
+      const submitBtn = document.getElementById("ai-submit-btn");
+
+      errorDiv.style.display = "none";
+      if (!apiKey) {
+        showAiError("Lütfen önce Gemini API Anahtarınızı girin.");
+        return;
+      }
+      if (!prompt) {
+        showAiError("Yapay zekanın plan oluşturabilmesi için bir hedef veya çalışma şekli yazmalısınız.");
+        return;
+      }
+
+      // Yükleniyor durumuna al
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="loading-pulse"></span> Yapay Zeka Düşünüyor...`;
+
+      try {
+        const aiResponse = await callGeminiAPI(apiKey, prompt);
+        
+        // Yanıtı veritabanına kaydet ve uygula
+        CONFIG.startDate = aiResponse.startDate || CONFIG.startDate;
+        CONFIG.endDate = aiResponse.endDate || CONFIG.endDate;
+        CONFIG.holidayStart = aiResponse.holidayStart || CONFIG.holidayStart;
+        CONFIG.holidayEnd = aiResponse.holidayEnd || CONFIG.holidayEnd;
+        
+        if (aiResponse.topics) {
+          CONFIG.topics = aiResponse.topics;
+        }
+
+        if (aiResponse.slotsConfig) {
+          CONFIG.slotsConfig = aiResponse.slotsConfig;
+          CONFIG.studyMode = "custom";
+        } else {
+          CONFIG.studyMode = aiResponse.studyMode || CONFIG.studyMode;
+        }
+
+        await dbManager.saveConfig("kpss_config", CONFIG);
+        await dbManager.saveConfig("ai_advice", aiResponse.aiAdvice);
+
+        // Arayüzü güncelle
+        updateModeUI();
+        showAiAdviceUI(aiResponse.aiAdvice);
+        await generateAndRenderSchedule();
+        closeSidebarDrawer();
+
+        // Prompt alanını temizle
+        document.getElementById("ai-prompt").value = "";
+        alert("Harika! Yapay zeka hedeflerinize uygun planı hazırladı ve takvimi güncelledi.");
+
+      } catch (err) {
+        showAiError("AI Hatası: " + err.toString());
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `✨ AI ile Planı Güncelle`;
+      }
+    }
+
+    async function callGeminiAPI(apiKey, userPrompt) {
+      let modelName = "gemini-3.5-flash"; // En güncel model varsayılan
+      try {
+        const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+        if (listResponse.ok) {
+          const listData = await listResponse.json();
+          const models = listData.models || [];
+          
+          // generateContent destekleyen ve adında 'flash' geçen modelleri ayıkla
+          const flashModels = models
+            .filter(m => m.name.includes("flash") && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => m.name.replace("models/", ""));
+          
+          const preferredList = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+          let found = false;
+          for (const pref of preferredList) {
+            if (flashModels.includes(pref)) {
+              modelName = pref;
+              found = true;
+              break;
+            }
+          }
+          if (!found && flashModels.length > 0) {
+            modelName = flashModels[0];
+          }
+        }
+      } catch (e) {
+        console.warn("Model listesi veritabanından çekilemedi, varsayılan modele geçiliyor:", e);
+      }
+
+      console.log("Seçilen yapay zeka modeli:", modelName);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+      
+      const systemInstruction = `Sen profesyonel bir KPSS Eğitim Danışmanısın. Kullanıcının hedeflerine, kısıtlamalarına, günlük programına ve sınav stratejisine göre çalışma programını kişiselleştiriyorsun.
+Kullanıcıdan gelen girdileri analiz ederek, yeni bir çalışma programı yapılandırması (başlangıç tarihi, bitiş/sınav tarihi, tatil tarihleri, ders çalışma modu) ve ona özel bir rehberlik/motivasyon mesajı üretmelisin.
+Ayrıca, kullanıcının talep ettiği zaman dilimlerine, günlük çalışma saatlerine ve mola tercihlerine göre günlük çalışma slotlarını tasarlamalısın. Çıktıyı kesinlikle ama kesinlikle aşağıdaki JSON şemasında dönmek zorundasın. JSON dışında hiçbir metin veya açıklama ekleme!
+
+JSON Şeması:
+{
+  "startDate": "YYYY-MM-DD formatında yeni başlangıç tarihi (kullanıcı belirtmediyse mevcut varsayılan: 2026-06-17)",
+  "endDate": "YYYY-MM-DD formatında sınav tarihi (kullanıcı belirtmediyse mevcut varsayılan: 2026-09-06)",
+  "holidayStart": "YYYY-MM-DD formatında tatil başlangıcı (varsayılan: 2026-07-16)",
+  "holidayEnd": "YYYY-MM-DD formatında tatil bitişi (varsayılan: 2026-07-18)",
+  "studyMode": "custom",
+  "aiAdvice": "Kullanıcının hedeflerine göre özelleştirilmiş, ona rehberlik eden, hangi derslere neden ağırlık vermesi gerektiğini anlatan detaylı koçluk ve motivasyon mesajı (Türkçe).",
+  "topics": {
+    "turkce": ["Türkçe konuları listesi (kullanıcı hedeflerine göre reorder edilmiş, hızlandırılmış veya özelleştirilmiş)"],
+    "mat": ["Matematik konuları listesi"],
+    "tarih": ["Tarih konuları listesi"],
+    "cografya": ["Coğrafya konuları listesi"],
+    "vatan": ["Vatandaşlık konuları listesi"],
+    "guncel": ["Güncel konuları listesi"]
+  },
+  "slotsConfig": {
+    "monday": [
+      { "time": "19:00 - 20:30", "subject": "turkce", "desc": "Türkçe: Paragraf Hız Kampı ({topic})" },
+      { "time": "20:30 - 20:45", "subject": "tekrar", "desc": "Mola" },
+      { "time": "20:45 - 22:00", "subject": "mat", "desc": "Matematik & Geometri: {topic}" }
+    ],
+    "tuesday": [ ... ],
+    "wednesday": [ ... ],
+    "thursday": [ ... ],
+    "friday": [ ... ],
+    "saturday": [ ... ],
+    "sunday": [ ... ]
+  }
+}
+
+Şablon Kuralları (ÇOK ÖNEMLİ):
+1. time: Kullanıcının talep ettiği zaman aralığı (örn: "19:00 - 22:00"). Hafta içi ve hafta sonu için kullanıcının belirttiği saatleri tam dağıt!
+2. subject: "turkce", "mat", "tarih", "cografya", "vatan", "guncel", "tekrar" (Mola veya Tekrarlar için) kelimelerinden biri olmalıdır. Başka kelime veya Türkçe karakterli halini (örn. türkçe) kullanma!
+3. desc: Ders açıklaması. Dinamik konu isimlerinin yerleşebilmesi için açıklama içerisinde tam olarak "{topic}" etiketini kullanmalısın. 
+   Örnek: "Matematik & Geometri: {topic}"
+4. Molalar: Kullanıcının belirttiği ders saatlerinin arasına mutlaka konusu "Mola" olan ve subject'i "tekrar" olan 15-30 dakikalık dinlenme slotları ekle!
+5. Tüm 7 günü (monday, tuesday, wednesday, thursday, friday, saturday, sunday) slotsConfig altında tam olarak doldur.`;
+
+      const currentTopicsJson = JSON.stringify(CONFIG.topics || TOPICS, null, 2);
+
+      const requestBody = {
+        contents: [
+          {
+            parts: [
+              {
+                text: `Mevcut Müfredat Konu Listesi:\n${currentTopicsJson}\n\nKullanıcı Hedefi ve Kısıtlamaları: "${userPrompt}"\n\nLütfen bu bilgilere göre yukarıdaki JSON şemasında tam olarak 7 günlük (monday-sunday) çalışma programını planla. Eğer kullanıcı bazı dersleri hızlandırmak istiyorsa veya temeli zayıfsa, o derslerin "topics" listesindeki konuları birleştirebilir, sadeleştirebilir veya sırasını değiştirebilirsin.`
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [
+            {
+              text: systemInstruction
+            }
+          ]
+        },
+        generationConfig: {
+          responseMimeType: "application/json"
+        }
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error?.message || "Gemini API isteği başarısız oldu. API anahtarınızı veya model erişimini kontrol edin.");
+      }
+
+      const data = await response.json();
+      const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!textResponse) {
+        throw new Error("Yapay zekadan boş yanıt döndü.");
+      }
+
+      return JSON.parse(textResponse);
+    }
+
+    function showAiError(msg) {
+      const errorDiv = document.getElementById("ai-error");
+      errorDiv.innerText = msg;
+      errorDiv.style.display = "block";
+    }
+
+    function showAiAdviceUI(adviceText) {
+      const box = document.getElementById("ai-advice-box");
+      const text = document.getElementById("ai-advice-text");
+      text.innerHTML = adviceText.replace(/\n/g, "<br>");
+      box.style.display = "flex";
+    }
+
+    async function clearAiAdvice() {
+      if (confirm("Yapay zeka öneri kutusunu gizlemek istiyor musunuz?")) {
+        await dbManager.saveConfig("ai_advice", null);
+        document.getElementById("ai-advice-box").style.display = "none";
+      }
+    }
+
+    // 10. ARAMA VE SÜZGEÇ FONKSİYONLARI
+    function buildSubjectFilters() {
+      const container = document.getElementById("subject-filters");
+      container.innerHTML = `<div class="filter-pill active" id="sub-filter-all" onclick="setSubjectFilter('')">Tümü</div>`;
+      
+      Object.keys(SUBJECTS).forEach(sub => {
+        const pill = document.createElement("div");
+        pill.className = "filter-pill";
+        pill.innerText = SUBJECTS[sub].label;
+        pill.onclick = () => setSubjectFilter(sub);
+        pill.id = `sub-filter-${sub}`;
+        container.appendChild(pill);
+      });
+    }
+
+    function setStatusFilter(filter) {
+      activeStatusFilter = filter;
+      document.querySelectorAll("#status-filters .filter-pill").forEach(pill => {
+        pill.classList.remove("active");
+        if (pill.getAttribute("data-filter") === filter) pill.classList.add("active");
+      });
+      filterSchedule();
+    }
+
+    function setSubjectFilter(subject) {
+      activeSubjectFilter = subject;
+      document.querySelectorAll("#subject-filters .filter-pill").forEach(pill => {
+        pill.classList.remove("active");
+      });
+      if (subject === "") {
+        document.getElementById("sub-filter-all").classList.add("active");
+      } else {
+        document.getElementById(`sub-filter-${subject}`).classList.add("active");
+      }
+      filterSchedule();
+    }
+
+    function filterSchedule() {
+      const query = document.getElementById("search-input").value.toLowerCase().trim();
+      const dayCards = document.querySelectorAll(".day-card");
+      const activeWeek = CONFIG.activeWeek || 1;
+
+      // 1. Durum/arama/ders filtrelerinin eşleşip eşleşmediğini kontrol et
+      dayCards.forEach(card => {
+        const isHoliday = card.classList.contains("holiday");
+        const isExam = card.classList.contains("exam");
+        const subjectsStr = card.getAttribute("data-subjects") || "";
+        
+        let matchesSearch = true;
+        let matchesStatus = true;
+        let matchesSubject = true;
+
+        if (query !== "") {
+          const cardText = card.innerText.toLowerCase();
+          matchesSearch = cardText.includes(query);
+        }
+
+        if (activeStatusFilter === "completed") {
+          matchesStatus = card.classList.contains("completed") && !isHoliday && !isExam;
+        } else if (activeStatusFilter === "todo") {
+          matchesStatus = !card.classList.contains("completed") && !isHoliday && !isExam;
+        }
+
+        if (activeSubjectFilter !== "") {
+          matchesSubject = subjectsStr.split(",").includes(activeSubjectFilter);
+        }
+
+        const matchesFilters = matchesSearch && matchesStatus && matchesSubject;
+        card.setAttribute("data-matches-filters", matchesFilters ? "true" : "false");
+      });
+
+      // 2. Hafta filtrelerini de uygulayarak kartların stilini değiştir
+      dayCards.forEach(card => {
+        const matchesFilters = card.getAttribute("data-matches-filters") === "true";
+        let matchesWeek = true;
+        
+        if (activeWeek !== "all") {
+          const parentWeekBlock = card.closest(".week-block");
+          if (parentWeekBlock) {
+            const weekNum = parseInt(parentWeekBlock.id.replace("week-", ""));
+            matchesWeek = (weekNum === activeWeek);
+          }
+        }
+
+        if (matchesFilters && matchesWeek) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      // 3. Hafta bloklarının ve hafta navigasyon butonlarının görünürlüğünü güncelle
+      document.querySelectorAll(".week-block").forEach(weekBlock => {
+        const weekIdNum = parseInt(weekBlock.id.replace("week-", ""));
+        
+        // Bu hafta bloğunda arama/durum/ders kriterine uyan en az bir gün var mı?
+        const hasMatchingCards = Array.from(weekBlock.querySelectorAll(".day-card"))
+          .some(card => card.getAttribute("data-matches-filters") === "true");
+
+        // Hafta navigasyon butonu sadece uyan kartlar varsa gösterilir
+        const btn = document.querySelector(`.week-nav-btn[data-week="${weekIdNum}"]`);
+        if (btn) {
+          btn.style.display = hasMatchingCards ? "block" : "none";
+          if (activeWeek === weekIdNum) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        }
+
+        // Hafta bloğu sadece seçili hafta ise ve uyan kartlar varsa gösterilir
+        const isSelectedWeek = (activeWeek === "all" || activeWeek === weekIdNum);
+        if (isSelectedWeek && hasMatchingCards) {
+          weekBlock.style.display = "block";
+        } else {
+          weekBlock.style.display = "none";
+        }
+      });
+
+      // "Tüm Haftalar" butonu sınıfını güncelle
+      const allBtn = document.querySelector('.week-nav-btn[data-week="all"]');
+      if (allBtn) {
+        if (activeWeek === "all") {
+          allBtn.classList.add("active");
+        } else {
+          allBtn.classList.remove("active");
+        }
+      }
+    }
+
+    // 11. AYARLAR MODAL İŞLEMLERİ
+    function openSettings() {
+      document.getElementById("start-date-input").value = CONFIG.startDate;
+      document.getElementById("end-date-input").value = CONFIG.endDate;
+      document.getElementById("holiday-start-input").value = CONFIG.holidayStart;
+      document.getElementById("holiday-end-input").value = CONFIG.holidayEnd;
+      document.getElementById("settings-modal").style.display = "flex";
+    }
+
+    function closeSettings() {
+      document.getElementById("settings-modal").style.display = "none";
+    }
+
+    async function saveSettings() {
+      CONFIG.startDate = document.getElementById("start-date-input").value;
+      CONFIG.endDate = document.getElementById("end-date-input").value;
+      CONFIG.holidayStart = document.getElementById("holiday-start-input").value;
+      CONFIG.holidayEnd = document.getElementById("holiday-end-input").value;
+
+      await dbManager.saveConfig("kpss_config", CONFIG);
+      closeSettings();
+      await generateAndRenderSchedule();
+    }
+
+    async function resetAllProgress() {
+      if (confirm("DİKKAT: Veritabanındaki tüm çalışma kayıtlarınız, yapay zeka tavsiyeleri ve notlarınız silinecektir. Emin misiniz?")) {
+        await dbManager.clearAll();
+        // Varsayılan config'i tekrar oluştur
+        await dbManager.saveConfig("kpss_config", CONFIG);
+        document.getElementById("ai-advice-box").style.display = "none";
+        document.getElementById("gemini-api-key").value = "";
+        await generateAndRenderSchedule();
+      }
+    }
+
+    // 12. VERİTABANI YEDEKELEME VE YÜKLEME (EXPORT / IMPORT)
+    async function exportDatabase() {
+      try {
+        const backupData = await dbManager.exportBackup();
+        const jsonStr = JSON.stringify(backupData, null, 2);
+        
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `kpss_calisma_plani_yedek_${formatDateISO(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert("Yedek çıkarılırken hata oluştu: " + err.toString());
+      }
+    }
+
+    function triggerImport() {
+      document.getElementById("import-file-input").click();
+    }
+
+    async function importDatabase(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const backupData = JSON.parse(e.target.result);
+          if (!backupData.config || !backupData.progress) {
+            throw new Error("Geçersiz yedek dosyası formatı!");
+          }
+
+          if (confirm("Yedek yükleme işlemi veritabanındaki mevcut kayıtlarınızı sıfırlayacaktır. Devam etmek istiyor musunuz?")) {
+            await dbManager.importBackup(backupData);
+            
+            const savedConfig = await dbManager.getConfig("kpss_config");
+            if (savedConfig) {
+              CONFIG = savedConfig;
+              if (!CONFIG.topics) {
+                CONFIG.topics = JSON.parse(JSON.stringify(TOPICS));
+                await dbManager.saveConfig("kpss_config", CONFIG);
+              }
+            }
+            
+            const apiKey = await dbManager.getConfig("gemini_api_key");
+            document.getElementById("gemini-api-key").value = apiKey || "";
+
+            const aiAdvice = await dbManager.getConfig("ai_advice");
+            if (aiAdvice) {
+              showAiAdviceUI(aiAdvice);
+            } else {
+              document.getElementById("ai-advice-box").style.display = "none";
+            }
+
+            updateModeUI();
+            await generateAndRenderSchedule();
+            closeSidebarDrawer();
+            alert("Yedek başarıyla geri yüklendi!");
+          }
+        } catch (err) {
+          alert("Yedek yüklenirken hata oluştu: " + err.toString());
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // 13. DİĞER ARAYÜZ YARDIMCILARI
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      const isDark = currentTheme === "dark";
+      
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("theme", "light");
+        updateThemeToggleIcon(false);
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
+        updateThemeToggleIcon(true);
+      }
+    }
+
+    function updateThemeToggleIcon(isDark) {
+      const button = document.getElementById("theme-toggle");
+      if (isDark) {
+        button.innerHTML = `
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="theme-dark-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        `;
+      } else {
+        button.innerHTML = `
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="theme-light-icon"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+        `;
+      }
+    }
+
+    function toggleTable() {
+      const table = document.getElementById("kpss-topics-table");
+      if (table.style.display === "none") {
+        table.style.display = "block";
+      } else {
+        table.style.display = "none";
+      }
+    }
+
+    function formatDateISO(date) {
+      return date.toISOString().split("T")[0];
+    }
+
+    function formatDateFriendly(date) {
+      const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatDateCompact(date) {
+      const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+      return `${date.getDate()} ${months[date.getMonth()]}`;
+    }
+
+    function formatDateDayName(date) {
+      const dayNames = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      return dayNames[date.getDay()];
+    }
+
+    // ── GEÇİKMİŞ (PAST-DUE) ÇALIŞMALARIN KONTROLÜ ──
+    function checkTimeStatus() {
+      const now = new Date();
+      const todayStr = formatDateISO(now);
+      const todayTime = now.getHours() * 60 + now.getMinutes();
+
+      const dayCards = document.querySelectorAll(".day-card");
+      dayCards.forEach(card => {
+        const dateStr = card.getAttribute("data-date");
+        if (!dateStr) return;
+        const isHoliday = card.classList.contains("holiday");
+        const isExam = card.classList.contains("exam");
+        if (isHoliday || isExam) return;
+
+        const isDayCompleted = card.classList.contains("completed");
+        const isPastDay = dateStr < todayStr;
+
+        // Günün gecikme durumu kontrolü
+        const dayWarningBadge = document.getElementById(`past-due-badge-${dateStr}`);
+        if (isPastDay && !isDayCompleted) {
+          card.classList.add("past-due-day");
+          if (dayWarningBadge) dayWarningBadge.style.display = "inline-block";
+        } else {
+          card.classList.remove("past-due-day");
+          if (dayWarningBadge) dayWarningBadge.style.display = "none";
+        }
+
+        // Slotların gecikme durumu kontrolü
+        const slotRows = card.querySelectorAll(".slot-row");
+        slotRows.forEach(row => {
+          const isSlotCompleted = row.classList.contains("completed");
+          const timeText = row.querySelector(".slot-time")?.innerText || "";
+          
+          let isSlotPast = false;
+          // timeText formatı: "16:00 - 17:00" veya uyarı ile birlikte "16:00 - 17:00 ⚠️"
+          const cleanTimeText = timeText.replace(/⚠️/g, "").trim();
+          const parts = cleanTimeText.split("-");
+          if (parts.length === 2) {
+            const endTimeStr = parts[1].trim();
+            const timeParts = endTimeStr.split(":");
+            if (timeParts.length === 2) {
+              const endHour = parseInt(timeParts[0]);
+              const endMin = parseInt(timeParts[1]);
+              const slotEndTime = endHour * 60 + endMin;
+              
+              if (isPastDay) {
+                isSlotPast = true;
+              } else if (dateStr === todayStr) {
+                isSlotPast = slotEndTime < todayTime;
+              }
+            }
+          }
+
+          const slotWarning = row.querySelector(".slot-past-due-warning");
+          if (isSlotPast && !isSlotCompleted) {
+            row.classList.add("past-due-slot");
+            if (slotWarning) slotWarning.style.display = "inline-block";
+          } else {
+            row.classList.remove("past-due-slot");
+            if (slotWarning) slotWarning.style.display = "none";
+          }
+        });
+      });
+    }
+
+    // ── MOBİL DRAYER MENÜ KONTROLLERİ ──
+    function toggleSidebarDrawer() {
+      const sidebar = document.getElementById("app-sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      if (sidebar && overlay) {
+        const isActive = sidebar.classList.contains("active");
+        if (isActive) {
+          closeSidebarDrawer();
+        } else {
+          sidebar.classList.add("active");
+          overlay.classList.add("active");
+          document.body.style.overflow = "hidden"; // Menü açıkken arkadaki kaydırmayı engelle
+        }
+      }
+    }
+
+    function closeSidebarDrawer() {
+      const sidebar = document.getElementById("app-sidebar");
+      const overlay = document.getElementById("sidebar-overlay");
+      if (sidebar && overlay) {
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+    }
+  </script>
+</body>
+</html>
