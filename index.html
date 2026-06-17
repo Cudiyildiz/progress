@@ -1263,7 +1263,7 @@
       <div class="info-header">
         <div class="info-header-glow"></div>
         <h2>🎯 KPSS Genel Yetenek - Genel Kültür Hedef Tablosu</h2>
-        <p style="margin-bottom: 12px;">Sınav 120 sorudan oluşmaktadır. 90+ net hedefi için Türkçe (30 Soru), Matematik (26 Soru), Geometri (4 Soru), Tarih (26 Soru), Coğrafya (21 Soru), Vatandaşlık (9 Soru) ve Güncel Bilgiler (6 Soru) dengeli bir çalışma ile taranacaktır.</p>
+        <p style="margin-bottom: 12px;">Sınav 120 sorudan oluşmaktadır. 90+ net hedefi için Türkçe (30 Soru), Matematik (26 Soru), Geometri (4 Soru), Tarih (27 Soru), Coğrafya (18 Soru), Vatandaşlık (9 Soru) ve Güncel Bilgiler (6 Soru) dengeli bir çalışma ile taranacaktır.</p>
         
         <button class="btn" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: white;" onclick="toggleTable()">
           📋 Sınav Soru Dağılımını & Kritik Konuları Göster/Gizle
@@ -1302,13 +1302,13 @@
               <tr>
                 <td><span class="badge bg-tarih">Tarih</span></td>
                 <td>İslamiyet Öncesi, İlk Türk-İslam, Osmanlı Devleti Siyasi/Kültür, Kurtuluş Savaşı Hazırlık/Cepheler, Atatürk İnkılapları/Politika, Çağdaş Tarih</td>
-                <td style="text-align: center; font-weight: 700;">26</td>
+                <td style="text-align: center; font-weight: 700;">27</td>
                 <td>Osmanlı Devleti Kültür/Uygarlığı, Kurtuluş Savaşı Hazırlık ve Atatürk İlkeleri eksiksiz ezberlenmelidir.</td>
               </tr>
               <tr>
                 <td><span class="badge bg-cografya">Coğrafya</span></td>
                 <td>Coğrafi Konum, Yer Şekilleri, İklim, Beşeri Coğrafya, Tarım, Madenler, Sanayi, Ulaşım, Turizm</td>
-                <td style="text-align: center; font-weight: 700;">21</td>
+                <td style="text-align: center; font-weight: 700;">18</td>
                 <td>Yer şekilleri, iklim ve madenler/sanayi bölümleri ağırlıklıdır. Güncel TÜİK verileri taranacaktır.</td>
               </tr>
               <tr>
@@ -1542,6 +1542,65 @@
       tekrar: 0
     };
 
+    let totalSubjectDays = {
+      turkce: 0,
+      mat: 0,
+      tarih: 0,
+      cografya: 0,
+      vatan: 0,
+      guncel: 0,
+      tekrar: 0
+    };
+
+    function isSubjectFinished(sub) {
+      const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
+      if (!topicsList || topicsList.length === 0) return true;
+      const k = subjectIndices[sub] || 0;
+      const totalDays = totalSubjectDays[sub] || 0;
+      if (totalDays === 0) return k >= topicsList.length;
+      if (topicsList.length > totalDays) {
+        return k >= totalDays;
+      }
+      return k >= topicsList.length;
+    }
+
+    function getNextTopic(sub) {
+      const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
+      if (!topicsList || topicsList.length === 0) return "";
+      
+      const k = (subjectIndices[sub] || 0) + 1;
+      subjectIndices[sub] = k;
+      
+      const totalDays = totalSubjectDays[sub] || 0;
+      const N = topicsList.length;
+      
+      if (totalDays === 0) {
+        return topicsList[(k - 1) % N];
+      }
+      
+      if (N > totalDays) {
+        // Konu sayısı slot sayısından fazla ise sıkıştır
+        const startIdx = Math.floor((k - 1) * N / totalDays);
+        const endIdx = Math.floor(k * N / totalDays);
+        if (startIdx >= N) {
+          return "Genel Tekrar / Soru Çözümü";
+        }
+        const slice = topicsList.slice(startIdx, endIdx);
+        if (slice.length === 0) {
+          return "Genel Tekrar / Soru Çözümü";
+        }
+        return slice.join(" & ");
+      } else {
+        // Konu sayısı slot sayısından az veya eşit ise
+        if (k <= N) {
+          return topicsList[k - 1];
+        } else {
+          return "Genel Tekrar / Soru Çözümü";
+        }
+      }
+    }
+
+
     // 2. INDEXEDDB VERİTABANI YÖNETİCİSİ SINIFI
     const DB_NAME = "KPSSPlannerDB_AI";
     const DB_VERSION = 1;
@@ -1689,10 +1748,10 @@
         const savedConfig = await dbManager.getConfig("kpss_config");
         if (savedConfig) {
           CONFIG = savedConfig;
-          // 2026 KPSS müfredatı versiyon yükseltme (v3) kontrolü
-          if (!CONFIG.topics || !CONFIG.topicsVersion || CONFIG.topicsVersion < 3) {
+          // 2026 KPSS müfredatı versiyon yükseltme (v5) kontrolü
+          if (!CONFIG.topics || !CONFIG.topicsVersion || CONFIG.topicsVersion < 5) {
             CONFIG.topics = JSON.parse(JSON.stringify(TOPICS));
-            CONFIG.topicsVersion = 3;
+            CONFIG.topicsVersion = 5;
           }
           if (CONFIG.activeWeek === undefined) {
             CONFIG.activeWeek = 1;
@@ -1701,7 +1760,7 @@
         } else {
           CONFIG.topics = JSON.parse(JSON.stringify(TOPICS));
           CONFIG.activeWeek = 1;
-          CONFIG.topicsVersion = 3;
+          CONFIG.topicsVersion = 5;
           await dbManager.saveConfig("kpss_config", CONFIG);
         }
 
@@ -1780,10 +1839,41 @@
         tekrar: 0
       };
 
+      totalSubjectDays = {
+        turkce: 0,
+        mat: 0,
+        tarih: 0,
+        cografya: 0,
+        vatan: 0,
+        guncel: 0,
+        tekrar: 0
+      };
+
       const start = new Date(CONFIG.startDate);
       const end = new Date(CONFIG.endDate);
       const holStart = new Date(CONFIG.holidayStart);
       const holEnd = new Date(CONFIG.holidayEnd);
+
+      const cutoffDate = new Date(end.getTime() - 21 * 24 * 60 * 60 * 1000); // 3 hafta kala
+
+      // Kritik eşikten önceki her bir ders çalışma gününü simüle edip toplam ders günlerini say
+      let tempDate = new Date(start);
+      let tempStudyDayIndex = 0;
+      while (tempDate < cutoffDate) {
+        const isHoliday = tempDate >= holStart && tempDate <= holEnd;
+        const isExam = formatDateISO(tempDate) === formatDateISO(end);
+        
+        if (!isHoliday && !isExam) {
+          tempStudyDayIndex++;
+          const subs = getSubjectsForDay(tempDate, tempStudyDayIndex);
+          subs.forEach(s => {
+            if (totalSubjectDays[s] !== undefined) {
+              totalSubjectDays[s]++;
+            }
+          });
+        }
+        tempDate.setDate(tempDate.getDate() + 1);
+      }
 
       const daysList = [];
       let current = new Date(start);
@@ -1891,18 +1981,21 @@
           } else {
             studyDayCount++;
             
+            const daysToExam = Math.ceil((end - day) / (1000 * 60 * 60 * 24));
             let phaseText = "Konu & Temel";
             let phaseNum = 1;
-            if (studyDayCount > 55) {
+            if (daysToExam <= 7) {
+              phaseText = "Hafif Tempo / Prova";
+              phaseNum = 4;
+            } else if (daysToExam <= 21) {
               phaseText = "Deneme & Branş Tekrarları";
               phaseNum = 3;
             } else if (studyDayCount > 28) {
               phaseText = "Problemler & Gelişmiş Konular";
               phaseNum = 2;
-            }
-            if (day >= new Date(end.getTime() - 6 * 24 * 60 * 60 * 1000)) {
-              phaseText = "Hafif Tempo / Prova";
-              phaseNum = 4;
+            } else {
+              phaseText = "Konu & Temel";
+              phaseNum = 1;
             }
 
             const slots = generateSlotsForDay(day, studyDayCount, phaseNum);
@@ -1976,9 +2069,78 @@
       filterSchedule(); // Apply visual week-by-week filtering on render
     }
 
+    // Simülasyon ve plan üretimi için belirli bir günde hangi derslerin çalışılacağını döndürür
+    function getSubjectsForDay(date, studyDayIndex) {
+      const dayOfWeek = date.getDay();
+      const examDate = new Date(CONFIG.endDate);
+      const daysToExam = Math.ceil((examDate - date) / (1000 * 60 * 60 * 24));
+      const isVatanPeriod = daysToExam > 21 && daysToExam <= 41; // Kritik eşikten önceki son 20 gün
+
+      if (CONFIG.studyMode === "2ders") {
+        if (dayOfWeek === 5) return []; // Cuma deneme günü
+        const dayPairMap = {
+          1: { sub1: "mat",    sub2: "cografya" }, // Pazartesi
+          2: { sub1: "turkce", sub2: "tarih"    }, // Salı
+          3: { sub1: "mat",    sub2: "tarih"    }, // Çarşamba
+          4: { sub1: "turkce", sub2: "cografya" }, // Perşembe
+          6: { sub1: "mat",    sub2: "tarih"    }, // Cumartesi
+          0: { sub1: "turkce", sub2: "cografya" }  // Pazar
+        };
+        const currentPair = dayPairMap[dayOfWeek] || { sub1: "mat", sub2: "tarih" };
+        let sub1 = currentPair.sub1;
+        let sub2 = currentPair.sub2;
+        if (isVatanPeriod) {
+          sub2 = "vatan";
+        }
+        return [sub1, sub2];
+      } else if (CONFIG.studyMode === "4ders") {
+        if (dayOfWeek === 5) return []; // Cuma deneme günü
+        let sub3 = (studyDayIndex % 2 === 1) ? "cografya" : "tarih";
+        let sub4 = "tekrar";
+        if (isVatanPeriod) {
+          sub4 = "vatan";
+        } else if (studyDayIndex % 3 === 1) {
+          sub4 = "guncel";
+        }
+        const list = ["turkce", "mat", sub3];
+        if (sub4 !== "tekrar") list.push(sub4);
+        return list;
+      } else if (CONFIG.studyMode === "custom" && CONFIG.slotsConfig) {
+        const dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        const dayName = dayNames[dayOfWeek];
+        const slotsTemplate = CONFIG.slotsConfig[dayName] || [];
+        const list = [];
+        slotsTemplate.forEach(slot => {
+          let sub = slot.subject;
+          if (sub === "{verbalSubjectKey}") {
+            const rotation = ["tarih", "cografya", "tarih", "vatan", "cografya", "tarih", "guncel", "vatan"];
+            sub = rotation[(studyDayIndex - 1) % rotation.length];
+          }
+          const normalization = {
+            "turkce": "turkce", "türkçe": "turkce",
+            "mat": "mat", "matematik": "mat",
+            "tarih": "tarih",
+            "cografya": "cografya", "coğrafya": "cografya",
+            "vatan": "vatan", "vatandaşlık": "vatan", "vatandaslik": "vatan",
+            "guncel": "guncel", "güncel": "guncel"
+          };
+          const normalized = normalization[String(sub).toLowerCase()];
+          if (normalized && normalized !== "tekrar") {
+            list.push(normalized);
+          }
+        });
+        return list;
+      }
+      return [];
+    }
+
     // 5. SEÇİLEN MODA GÖRE DERS BAZLI SLOT ÜRETİCİ
     function generateSlotsForDay(date, studyDayIndex, phaseNum) {
       const dayOfWeek = date.getDay(); // 0: Pazar, 1: Pazartesi, ..., 5: Cuma, 6: Cumartesi
+      const examDate = new Date(CONFIG.endDate);
+      const daysToExam = Math.ceil((examDate - date) / (1000 * 60 * 60 * 24));
+      const isLast3Weeks = daysToExam <= 21;
+      const isVatanPeriod = daysToExam > 21 && daysToExam <= 41;
       
       // Eğer CONFIG.slotsConfig varsa ve studyMode 'custom' ise dinamik şablonu çalıştır
       if (CONFIG.studyMode === "custom" && CONFIG.slotsConfig) {
@@ -2030,18 +2192,6 @@
 
           let finalDesc = slot.desc;
 
-          // Dinamik konu yerleştirme yardımcı fonksiyonu
-          function getNextTopic(sub) {
-            const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
-            if (topicsList && topicsList.length > 0) {
-              const idx = subjectIndices[sub] || 0;
-              const topic = topicsList[idx % topicsList.length];
-              subjectIndices[sub] = idx + 1;
-              return topic;
-            }
-            return "";
-          }
-
           // Placeholder'ları değiştir
           if (finalDesc.includes("{topic}")) {
             const topic = getNextTopic(finalSubject);
@@ -2074,20 +2224,6 @@
       // Varsayılan Şablonlar
       const dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const dayName = dayNames[dayOfWeek];
-
-      // Ortak Konu Çözücüler
-      function getNextTopic(sub) {
-        const topicsList = (CONFIG.topics && CONFIG.topics[sub]) ? CONFIG.topics[sub] : TOPICS[sub];
-        if (topicsList && topicsList.length > 0) {
-          const idx = subjectIndices[sub] || 0;
-          const topic = topicsList[idx % topicsList.length];
-          subjectIndices[sub] = idx + 1;
-          return topic;
-        }
-        return "";
-      }
-
-
 
       // Aşama 4 (Son Hafta Prova Süreci)
       if (phaseNum === 4) {
@@ -2123,6 +2259,17 @@
 
       // Cuma Günü (Branş / Mini Deneme & Analiz Günü)
       if (dayOfWeek === 5 && phaseNum < 4) {
+        if (phaseNum === 3) {
+          return [
+            { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
+            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+            { time: "17:10 - 19:30", subject: "tekrar", desc: "KPSS Genel Deneme Sınavı (120 Soru, Süreli ve Gerçek Sınav Provası)" },
+            { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
+            { time: "19:40 - 22:00", subject: "tekrar", desc: "Detaylı Deneme Analizi: Tüm derslerde boş ve yanlış yapılan soruların çözümlerine bakılması" },
+            { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
+            { time: "22:10 - 22:30", subject: "tekrar", desc: "Eksik Konu Not Defteri Taraması: Denemede yanlış yapılan konuların kilit bilgilerine göz atılması" }
+          ];
+        }
         return [
           { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
           { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
@@ -2134,26 +2281,102 @@
         ];
       }
 
-      if (CONFIG.studyMode === "2ders") {
-        const rotationPairs = [
-          { sub1: "mat", sub2: "cografya", label1: "Matematik", label2: "Coğrafya" },
-          { sub1: "turkce", sub2: "tarih", label1: "Türkçe (Dil Bilgisi)", label2: "Tarih" },
-          { sub1: "mat", sub2: "cografya", label1: "Matematik", label2: "Coğrafya" },
-          { sub1: "turkce", sub2: "tarih", label1: "Türkçe (Dil Bilgisi)", label2: "Tarih" },
-          { sub1: "mat", sub2: "vatan", label1: "Matematik", label2: "Vatandaşlık" },
-          { sub1: "turkce", sub2: "guncel", label1: "Türkçe (Dil Bilgisi)", label2: "Güncel Bilgiler" }
-        ];
+      if (isLast3Weeks && phaseNum === 3) {
+        if (CONFIG.studyMode === "2ders") {
+          const dayPairMap = {
+            1: { sub1: "mat",    sub2: "cografya" }, // Pazartesi
+            2: { sub1: "turkce", sub2: "tarih"    }, // Salı
+            3: { sub1: "mat",    sub2: "tarih"    }, // Çarşamba
+            4: { sub1: "turkce", sub2: "cografya" }, // Perşembe
+            6: { sub1: "mat",    sub2: "tarih"    }, // Cumartesi
+            0: { sub1: "turkce", sub2: "cografya" }  // Pazar
+          };
+          const currentPair = dayPairMap[dayOfWeek] || { sub1: "mat", sub2: "tarih" };
+          const sub1Label = SUBJECTS[currentPair.sub1].label;
+          const sub2Label = SUBJECTS[currentPair.sub2].label;
 
-        const currentPair = rotationPairs[(studyDayIndex - 1) % rotationPairs.length];
+          if (dayOfWeek === 0) { // Pazar Günü Bölünmüş Program (07:00-11:30 & 12:30-17:00)
+            return [
+              { time: "07:00 - 08:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+              { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
+              { time: "08:10 - 09:40", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
+              { time: "09:40 - 09:50", subject: "tekrar", desc: "Mola" },
+              { time: "09:50 - 11:30", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hatalı Soru Analizi ve Formül/Özet Kilit Bilgiler Tekrarı` },
+              { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
+              { time: "12:30 - 14:00", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
+              { time: "14:00 - 14:10", subject: "tekrar", desc: "Mola" },
+              { time: "14:10 - 15:30", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hatalı Soru Analizi ve Ezber Kartları/Özet Taraması` },
+              { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
+              { time: "15:40 - 17:00", subject: "guncel", desc: "GÜNCEL BİLGİLER: Son 1 yılın önemli gelişmeleri, uluslararası kuruluşlar ve güncel kilit bilgiler ezber çalışması" }
+            ];
+          }
+
+          // Hafta İçi & Cumartesi (16:00 - 22:30)
+          return [
+            { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+            { time: "17:10 - 18:20", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hızlı Genel Tekrarı (Formüller, kavram haritaları ve kilit kavram okumaları)` },
+            { time: "18:20 - 18:30", subject: "tekrar", desc: "Mola" },
+            { time: "18:30 - 19:30", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Karma Soru Çözümü veya Branş Denemesi ve Detaylı Soru Analizi (Hedef: 30 Soru)` },
+            { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
+            { time: "19:40 - 20:50", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hızlı Genel Tekrarı (Önemli tarih ve kavramların ezber taraması)` },
+            { time: "20:50 - 21:00", subject: "tekrar", desc: "Mola" },
+            { time: "21:00 - 22:00", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Karma Soru Çözümü veya Branş Denemesi ve Hatalı Soru Analizi (Hedef: 30 Soru)` },
+            { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
+            { time: "22:10 - 22:30", subject: "vatan", desc: "GÜNLÜK TEKRAR: Vatandaşlık Anayasa Özetleri ve Güncel Gelişmeler Hızlı Tarama" }
+          ];
+        } else if (CONFIG.studyMode === "4ders") {
+          if (dayOfWeek === 0) { // Pazar Günü Bölünmüş (4 Ders)
+            return [
+              { time: "07:00 - 08:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Soru Çözümü` },
+              { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
+              { time: "08:10 - 09:45", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
+              { time: "09:45 - 09:55", subject: "tekrar", desc: "Mola" },
+              { time: "09:55 - 11:30", subject: "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Ezber Çalışması` },
+              { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
+              { time: "12:30 - 14:15", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık ve Güncel Bilgiler Genel Tekrar Soru Çözümü` },
+              { time: "14:15 - 14:25", subject: "tekrar", desc: "Mola" },
+              { time: "14:25 - 16:00", subject: "tekrar", desc: "Genel Tekrar: Tüm derslerdeki kural defteri ve formül taramaları" },
+              { time: "16:00 - 16:10", subject: "tekrar", desc: "Mola" },
+              { time: "16:10 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Hata Defteri Analizi" }
+            ];
+          }
+
+          // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:30)
+          return [
+            { time: "16:00 - 17:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Dil Bilgisi Soru Çözümü` },
+            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
+            { time: "17:10 - 18:25", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
+            { time: "18:25 - 18:35", subject: "tekrar", desc: "Mola" },
+            { time: "18:35 - 19:50", subject: (studyDayIndex % 2 === 1) ? "cografya" : "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Kilit Konu Taraması` },
+            { time: "19:50 - 20:00", subject: "tekrar", desc: "Mola" },
+            { time: "20:00 - 21:15", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık/Güncel Bilgiler Karma Soru Çözümü ve Kilit Notlar Taraması` },
+            { time: "21:15 - 21:25", subject: "tekrar", desc: "Mola" },
+            { time: "21:25 - 22:30", subject: "tekrar", desc: "Günlük Genel Tekrar: Yanlış yapılan soruların analizleri ve formül taraması" }
+          ];
+        }
+      }
+
+      if (CONFIG.studyMode === "2ders") {
+        // dayOfWeek bazlı sabit ders çiftleri — her gün benzersiz bir ana ders çifti
+        // 0:Pazar, 1:Pazartesi, 2:Salı, 3:Çarşamba, 4:Perşembe, 5:Cuma(ayrı şablon), 6:Cumartesi
+        const dayPairMap = {
+          1: { sub1: "mat",    sub2: "cografya" }, // Pazartesi
+          2: { sub1: "turkce", sub2: "tarih"    }, // Salı
+          3: { sub1: "mat",    sub2: "tarih"    }, // Çarşamba
+          4: { sub1: "turkce", sub2: "cografya" }, // Perşembe
+          6: { sub1: "mat",    sub2: "tarih"    }, // Cumartesi
+          0: { sub1: "turkce", sub2: "cografya" }  // Pazar
+        };
+
+        const currentPair = dayPairMap[dayOfWeek] || { sub1: "mat", sub2: "tarih" };
         
         let sub1Subject = currentPair.sub1;
         let sub1Topic = "";
         let sub1SoruHedefi = "";
         
         // Türkçe dil bilgisi konularının bitip bitmediğini kontrol et
-        const trTopicsList = (CONFIG.topics && CONFIG.topics.turkce) ? CONFIG.topics.turkce : TOPICS.turkce;
-        const currentTrIndex = subjectIndices["turkce"] || 0;
-        const isTrFinished = currentTrIndex >= trTopicsList.length;
+        const isTrFinished = isSubjectFinished("turkce");
 
         if (currentPair.sub1 === "turkce" && isTrFinished) {
           // Dil bilgisi bittiyse: Türkçe karma soru çözümü ve ekstra Tarih/Coğrafya arasında dön
@@ -2176,8 +2399,18 @@
           sub1Topic = getNextTopic(currentPair.sub1);
         }
 
-        const sub2Subject = currentPair.sub2;
-        const sub2Topic = getNextTopic(currentPair.sub2);
+        let sub2Subject = currentPair.sub2;
+        const vatanTopicsList = (CONFIG.topics && CONFIG.topics.vatan) ? CONFIG.topics.vatan : TOPICS.vatan;
+        const isVatanStartedAndNotFinished = isVatanPeriod && !isSubjectFinished("vatan");
+
+        if (isVatanStartedAndNotFinished) {
+          sub2Subject = "vatan";
+        } else if (sub2Subject === "vatan") {
+          // Eğer vatan atanmışsa ama henüz son 20 gün değilse veya vatan bittiyse
+          sub2Subject = (dayOfWeek % 2 === 0) ? "tarih" : "cografya";
+        }
+
+        const sub2Topic = getNextTopic(sub2Subject);
 
         // Yardımcı Soru ve Etiket Yardımcıları
         const getSoruHedefi = (sub) => {
@@ -2290,16 +2523,32 @@
         }
 
         let slot4Subject = "vatan";
-        const currentVatanTopic = topicsList.vatan[vatTopicIndex] || "";
-        let slot4Desc = `Vatandaşlık Ezberi: ${currentVatanTopic} Konu Anlatımı + ${getSoruHedefi("vatan")} Soru Çözümü`;
+        let slot4Desc = "";
 
-        if (studyDayIndex % 3 === 1) {
-          slot4Subject = "guncel";
-          const currentGuncelTopic = topicsList.guncel[gncTopicIndex] || "";
-          slot4Desc = `Güncel Bilgiler & Genel Kültür: ${currentGuncelTopic} Not Okuması + ${getSoruHedefi("guncel")} Soru Çözümü`;
-        } else if (studyDayIndex % 3 === 2) {
-          slot4Subject = "tekrar";
-          slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+        const vatanTopicsList = (CONFIG.topics && CONFIG.topics.vatan) ? CONFIG.topics.vatan : TOPICS.vatan;
+        const isVatanStartedAndNotFinished = isVatanPeriod && !isSubjectFinished("vatan");
+
+        if (isVatanStartedAndNotFinished) {
+          slot4Subject = "vatan";
+          const currentVatanTopic = getNextTopic("vatan");
+          slot4Desc = `Vatandaşlık Ezberi: ${currentVatanTopic} Konu Anlatımı + ${getSoruHedefi("vatan")} Soru Çözümü`;
+        } else {
+          if (studyDayIndex % 3 === 1) {
+            slot4Subject = "guncel";
+            const currentGuncelTopic = topicsList.guncel[gncTopicIndex] || "";
+            slot4Desc = `Güncel Bilgiler & Genel Kültür: ${currentGuncelTopic} Not Okuması + ${getSoruHedefi("guncel")} Soru Çözümü`;
+          } else if (studyDayIndex % 3 === 2) {
+            slot4Subject = "tekrar";
+            slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+          } else {
+            // Normalde vatan olan gün ama ya 20 günden uzun süre var ya da son 20 günde vatan bitti
+            slot4Subject = "tekrar";
+            if (isVatanPeriod) {
+              slot4Desc = "Günlük Genel Tekrar: Vatandaşlık konuları tamamlandı. Yanlış analizleri ve genel tekrar.";
+            } else {
+              slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+            }
+          }
         }
 
         const matLabel = getLabel("mat", matTopic);
