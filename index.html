@@ -2324,29 +2324,29 @@
           return [
             { time: "16:00 - 17:30", subject: "tekrar", desc: "Hafif Tempo: Genel Formül, Mahkeme Yetkileri & Tarih Ezber Kartları Son Okuma" },
             { time: "17:30 - 17:40", subject: "tekrar", desc: "Mola / Dinlenme" },
-            { time: "17:40 - 22:30", subject: "tekrar", desc: "DİNLENME: Ağır ders yükü veya yeni konu açma kesinlikle yasaktır! Kendinizi dinlendirin." }
+            { time: "17:40 - 22:00", subject: "tekrar", desc: "DİNLENME: Ağır ders yükü veya yeni konu açma kesinlikle yasaktır! Kendinizi dinlendirin." }
           ];
         }
         if (dayOfWeek === 0) { // Son Pazar
           return [
-            { time: "07:00 - 08:00", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
-            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
-            { time: "08:10 - 11:30", subject: "mat", desc: "Matematik: Çıkmış sınav soruları üzerinden son provalar" },
+            { time: "07:00 - 07:50", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
+            { time: "07:50 - 08:00", subject: "tekrar", desc: "Mola" },
+            { time: "08:00 - 11:30", subject: "mat", desc: "Matematik: Çıkmış sınav soruları üzerinden son provalar" },
             { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Dinlenme" },
             { time: "12:30 - 15:30", subject: "tekrar", desc: "Genel Tekrar: Tarih/Coğrafya/Anayasa kilit notları son tarama" },
             { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
             { time: "15:40 - 17:00", subject: "guncel", desc: "Güncel Bilgiler: Son 1 yılın gelişmeleri ve genel kültür son bakış" }
           ];
         }
-        // Son Hafta İçi
+        // Son Hafta İçi (Bitiş: 22:00)
         return [
-          { time: "16:00 - 17:00", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
-          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-          { time: "17:10 - 19:30", subject: "mat", desc: "Matematik: Kolay-orta seviye çıkmış sorular üzerinden pratik" },
-          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
-          { time: "19:40 - 22:00", subject: "tekrar", desc: "Son Okuma: Kendi çıkardığınız kilit özet notları son kez okuyun" },
-          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
-          { time: "22:10 - 22:30", subject: "guncel", desc: "Güncel Bilgiler: Son 1 yılın önemli zirveleri, ödülleri ve keşiflerine son bakış" }
+          { time: "16:00 - 16:50", subject: "turkce", desc: "Tempo Koruma: 15-20 Paragraf sorusu ve 1 Türkçe denemesi çözümü" },
+          { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+          { time: "17:00 - 18:30", subject: "mat", desc: "Matematik: Kolay-orta seviye çıkmış sorular üzerinden pratik" },
+          { time: "18:30 - 18:50", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+          { time: "18:50 - 21:00", subject: "tekrar", desc: "Son Okuma: Kendi çıkardığınız kilit özet notları son kez okuyun" },
+          { time: "21:00 - 21:10", subject: "tekrar", desc: "Mola" },
+          { time: "21:10 - 22:00", subject: "guncel", desc: "Güncel Bilgiler: Son 1 yılın önemli zirveleri, ödülleri ve keşiflerine son bakış" }
         ];
       }
 
@@ -2354,23 +2354,23 @@
       if (dayOfWeek === 5 && phaseNum < 4) {
         if (phaseNum === 3) {
           return [
-            { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
-            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-            { time: "17:10 - 19:30", subject: "tekrar", desc: "KPSS Genel Deneme Sınavı (120 Soru, Süreli ve Gerçek Sınav Provası)" },
-            { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
-            { time: "19:40 - 22:00", subject: "tekrar", desc: "Detaylı Deneme Analizi: Tüm derslerde boş ve yanlış yapılan soruların çözümlerine bakılması" },
-            { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
-            { time: "22:10 - 22:30", subject: "tekrar", desc: "Eksik Konu Not Defteri Taraması: Denemede yanlış yapılan konuların kilit bilgilerine göz atılması" }
+            { time: "16:00 - 16:50", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
+            { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+            { time: "17:00 - 18:20", subject: "tekrar", desc: "Haftalık Konu Tekrarı: Kavram haritaları ve not taraması (Zihinsel Hazırlık)" },
+            { time: "18:20 - 18:40", subject: "tekrar", desc: "Mola (Deneme Öncesi Zihinsel Hazırlık)" },
+            { time: "18:40 - 21:00", subject: "tekrar", desc: "KPSS Genel Deneme Sınavı (120 Soru, Süreli ve Gerçek Sınav Provası)" },
+            { time: "21:00 - 21:10", subject: "tekrar", desc: "Mola" },
+            { time: "21:10 - 22:00", subject: "tekrar", desc: "Detaylı Deneme Analizi & Hatalı Soru Çözümlerinin Kontrol Edilmesi" }
           ];
         }
         return [
-          { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
-          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-          { time: "17:10 - 19:30", subject: "tekrar", desc: "Haftalık Konu Tekrarı: Hafta boyu takıldığınız kavramları ve soru çözümlerini gözden geçirin" },
-          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
-          { time: "19:40 - 22:00", subject: "tekrar", desc: "KPSS Branş veya Mini Deneme Sınavı (Gerçek sınav süreli çözüm)" },
-          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
-          { time: "22:10 - 22:30", subject: "tekrar", desc: "Deneme Analizi: Hatalı/boş soruların çözümlerine bakılması ve eksik listesi çıkarma" }
+          { time: "16:00 - 16:50", subject: "turkce", desc: "GÜNLÜK RUTİN: 40 Paragraf Sorusu Çözümü ve Sözel Mantık Pratiği" },
+          { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+          { time: "17:00 - 18:20", subject: "tekrar", desc: "Haftalık Konu Tekrarı: Hafta boyu takıldığınız kavramları ve soru çözümlerini gözden geçirin" },
+          { time: "18:20 - 18:40", subject: "tekrar", desc: "Mola (Sınav Öncesi Dinlenme)" },
+          { time: "18:40 - 21:00", subject: "tekrar", desc: "KPSS Branş veya Mini Deneme Sınavı (Gerçek sınav süreli çözüm)" },
+          { time: "21:00 - 21:10", subject: "tekrar", desc: "Mola" },
+          { time: "21:10 - 22:00", subject: "tekrar", desc: "Deneme Analizi: Hatalı/boş soruların çözümlerine bakılması ve eksik listesi çıkarma" }
         ];
       }
 
@@ -2390,62 +2390,62 @@
 
           if (dayOfWeek === 0) { // Pazar Günü Bölünmüş Program (07:00-11:30 & 12:30-17:00)
             return [
-              { time: "07:00 - 08:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
-              { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
-              { time: "08:10 - 09:40", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
-              { time: "09:40 - 09:50", subject: "tekrar", desc: "Mola" },
-              { time: "09:50 - 11:30", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hatalı Soru Analizi ve Formül/Özet Kilit Bilgiler Tekrarı` },
-              { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
-              { time: "12:30 - 14:00", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
-              { time: "14:00 - 14:10", subject: "tekrar", desc: "Mola" },
-              { time: "14:10 - 15:30", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hatalı Soru Analizi ve Ezber Kartları/Özet Taraması` },
-              { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
-              { time: "15:40 - 17:00", subject: "guncel", desc: "GÜNCEL BİLGİLER: Son 1 yılın önemli gelişmeleri, uluslararası kuruluşlar ve güncel kilit bilgiler ezber çalışması" }
+              { time: "07:00 - 07:50", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+              { time: "07:50 - 08:00", subject: "tekrar", desc: "Mola" },
+              { time: "08:00 - 09:30", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
+              { time: "09:30 - 09:40", subject: "tekrar", desc: "Mola" },
+              { time: "09:40 - 11:20", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hatalı Soru Analizi ve Formül/Özet Kilit Bilgiler Tekrarı` },
+              { time: "11:20 - 12:20", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
+              { time: "12:20 - 13:50", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Branş Denemesi veya Karma Soru Bankası Taraması (Hedef: 40 Soru)` },
+              { time: "13:50 - 14:00", subject: "tekrar", desc: "Mola" },
+              { time: "14:00 - 15:20", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hatalı Soru Analizi ve Ezber Kartları/Özet Taraması` },
+              { time: "15:20 - 15:30", subject: "tekrar", desc: "Mola" },
+              { time: "15:30 - 17:00", subject: "guncel", desc: "GÜNCEL BİLGİLER: Son 1 yılın önemli gelişmeleri, uluslararası kuruluşlar ve güncel kilit bilgiler ezber çalışması" }
             ];
           }
 
-          // Hafta İçi & Cumartesi (16:00 - 22:30)
+          // Hafta İçi & Cumartesi (16:00 - 22:00)
           return [
-            { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
-            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-            { time: "17:10 - 18:20", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hızlı Genel Tekrarı (Formüller, kavram haritaları ve kilit kavram okumaları)` },
-            { time: "18:20 - 18:30", subject: "tekrar", desc: "Mola" },
-            { time: "18:30 - 19:30", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Karma Soru Çözümü veya Branş Denemesi ve Detaylı Soru Analizi (Hedef: 30 Soru)` },
-            { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
-            { time: "19:40 - 20:50", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hızlı Genel Tekrarı (Önemli tarih ve kavramların ezber taraması)` },
-            { time: "20:50 - 21:00", subject: "tekrar", desc: "Mola" },
-            { time: "21:00 - 22:00", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Karma Soru Çözümü veya Branş Denemesi ve Hatalı Soru Analizi (Hedef: 30 Soru)` },
-            { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
-            { time: "22:10 - 22:30", subject: "vatan", desc: "GÜNLÜK TEKRAR: Vatandaşlık Anayasa Özetleri ve Güncel Gelişmeler Hızlı Tarama" }
+            { time: "16:00 - 16:50", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+            { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+            { time: "17:00 - 18:00", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Hızlı Genel Tekrarı (Formüller, kavram haritaları ve kilit kavram okumaları)` },
+            { time: "18:00 - 18:10", subject: "tekrar", desc: "Mola" },
+            { time: "18:10 - 19:10", subject: currentPair.sub1, desc: `1. ANA DERS: ${sub1Label} Karma Soru Çözümü veya Branş Denemesi ve Detaylı Soru Analizi (Hedef: 30 Soru)` },
+            { time: "19:10 - 19:30", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+            { time: "19:30 - 20:30", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Hızlı Genel Tekrarı (Önemli tarih ve kavramların ezber taraması)` },
+            { time: "20:30 - 20:40", subject: "tekrar", desc: "Mola" },
+            { time: "20:40 - 21:40", subject: currentPair.sub2, desc: `2. ANA DERS: ${sub2Label} Karma Soru Çözümü veya Branş Denemesi ve Hatalı Soru Analizi (Hedef: 30 Soru)` },
+            { time: "21:40 - 21:50", subject: "tekrar", desc: "Mola" },
+            { time: "21:50 - 22:00", subject: "vatan", desc: "GÜNLÜK DEĞERLENDİRME: Vatandaşlık Anayasa Özetleri ve Güncel Gelişmeler Hızlı Tarama" }
           ];
         } else if (CONFIG.studyMode === "4ders") {
           if (dayOfWeek === 0) { // Pazar Günü Bölünmüş (4 Ders)
             return [
-              { time: "07:00 - 08:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Soru Çözümü` },
-              { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
-              { time: "08:10 - 09:45", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
-              { time: "09:45 - 09:55", subject: "tekrar", desc: "Mola" },
-              { time: "09:55 - 11:30", subject: "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Ezber Çalışması` },
-              { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
-              { time: "12:30 - 14:15", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık ve Güncel Bilgiler Genel Tekrar Soru Çözümü` },
-              { time: "14:15 - 14:25", subject: "tekrar", desc: "Mola" },
-              { time: "14:25 - 16:00", subject: "tekrar", desc: "Genel Tekrar: Tüm derslerdeki kural defteri ve formül taramaları" },
-              { time: "16:00 - 16:10", subject: "tekrar", desc: "Mola" },
-              { time: "16:10 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Hata Defteri Analizi" }
+              { time: "07:00 - 07:50", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Soru Çözümü` },
+              { time: "07:50 - 08:00", subject: "tekrar", desc: "Mola" },
+              { time: "08:00 - 09:35", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
+              { time: "09:35 - 09:45", subject: "tekrar", desc: "Mola" },
+              { time: "09:45 - 11:20", subject: "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Ezber Çalışması` },
+              { time: "11:20 - 12:20", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
+              { time: "12:20 - 14:05", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık ve Güncel Bilgiler Genel Tekrar Soru Çözümü` },
+              { time: "14:05 - 14:15", subject: "tekrar", desc: "Mola" },
+              { time: "14:15 - 15:45", subject: "tekrar", desc: "Genel Tekrar: Tüm derslerdeki kural defteri ve formül taramaları" },
+              { time: "15:45 - 15:55", subject: "tekrar", desc: "Mola" },
+              { time: "15:55 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Hata Defteri Analizi" }
             ];
           }
 
-          // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:30)
+          // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:00)
           return [
-            { time: "16:00 - 17:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Dil Bilgisi Soru Çözümü` },
-            { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-            { time: "17:10 - 18:25", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
-            { time: "18:25 - 18:35", subject: "tekrar", desc: "Mola" },
-            { time: "18:35 - 19:50", subject: (studyDayIndex % 2 === 1) ? "cografya" : "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Kilit Konu Taraması` },
-            { time: "19:50 - 20:00", subject: "tekrar", desc: "Mola" },
-            { time: "20:00 - 21:15", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık/Güncel Bilgiler Karma Soru Çözümü ve Kilit Notlar Taraması` },
-            { time: "21:15 - 21:25", subject: "tekrar", desc: "Mola" },
-            { time: "21:25 - 22:30", subject: "tekrar", desc: "Günlük Genel Tekrar: Yanlış yapılan soruların analizleri ve formül taraması" }
+            { time: "16:00 - 16:50", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + Türkçe Karma Dil Bilgisi Soru Çözümü` },
+            { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+            { time: "17:00 - 18:10", subject: "mat", desc: `1. ANA DERS: Matematik/Geometri Genel Tekrar ve Branş Denemesi` },
+            { time: "18:10 - 18:30", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+            { time: "18:30 - 19:40", subject: (studyDayIndex % 2 === 1) ? "cografya" : "tarih", desc: `2. ANA DERS: Tarih/Coğrafya Karma Soru Çözümü ve Kilit Konu Taraması` },
+            { time: "19:40 - 20:00", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+            { time: "20:00 - 21:10", subject: "vatan", desc: `3. ANA DERS: Vatandaşlık/Güncel Bilgiler Karma Soru Çözümü ve Kilit Notlar Taraması` },
+            { time: "21:10 - 21:20", subject: "tekrar", desc: "Mola" },
+            { time: "21:20 - 22:00", subject: "tekrar", desc: "Günlük Değerlendirme & Hata Defteri Taraması: Gün içindeki çalışmaların verimlilik kontrolü ve formül/kural defteri taraması" }
           ];
         }
       }
@@ -2547,32 +2547,32 @@
 
         if (dayOfWeek === 0) { // Pazar Günü Bölünmüş Program (07:00-11:30 & 12:30-17:00)
           return [
-            { time: "07:00 - 08:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
-            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
-            { time: "08:10 - 09:40", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
-            { time: "09:40 - 09:50", subject: "tekrar", desc: "Mola" },
-            { time: "09:50 - 11:30", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
-            { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
-            { time: "12:30 - 14:00", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
-            { time: "14:00 - 14:10", subject: "tekrar", desc: "Mola" },
-            { time: "14:10 - 15:30", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
-            { time: "15:30 - 15:40", subject: "tekrar", desc: "Mola" },
-            { time: "15:40 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Genel Tekrar / Yanlış Soruların Analizi" }
+            { time: "07:00 - 07:50", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+            { time: "07:50 - 08:00", subject: "tekrar", desc: "Mola" },
+            { time: "08:00 - 09:30", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
+            { time: "09:30 - 09:40", subject: "tekrar", desc: "Mola" },
+            { time: "09:40 - 11:20", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
+            { time: "11:20 - 12:20", subject: "tekrar", desc: "Öğle Arası / Yemek ve Dinlenme" },
+            { time: "12:20 - 13:50", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
+            { time: "13:50 - 14:00", subject: "tekrar", desc: "Mola" },
+            { time: "14:00 - 15:20", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
+            { time: "15:20 - 15:30", subject: "tekrar", desc: "Mola" },
+            { time: "15:30 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Genel Tekrar / Yanlış Soruların Analizi" }
           ];
         }
-        // Hafta İçi & Cumartesi (16:00 - 22:30)
+        // Hafta İçi & Cumartesi (16:00 - 22:00)
         return [
-          { time: "16:00 - 17:00", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
-          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-          { time: "17:10 - 18:20", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
-          { time: "18:20 - 18:30", subject: "tekrar", desc: "Mola" },
-          { time: "18:30 - 19:30", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
-          { time: "19:30 - 19:40", subject: "tekrar", desc: "Mola" },
-          { time: "19:40 - 20:50", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
-          { time: "20:50 - 21:00", subject: "tekrar", desc: "Mola" },
-          { time: "21:00 - 22:00", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
-          { time: "22:00 - 22:10", subject: "tekrar", desc: "Mola" },
-          { time: "22:10 - 22:30", subject: "tekrar", desc: "Günlük Değerlendirme & Hızlı Tekrar Notları" }
+          { time: "16:00 - 16:50", subject: "turkce", desc: "GÜNLÜK RUTİN: Paragraf ve Sözel Mantık: 40 Soru Çözümü ve Hata Analizi" },
+          { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+          { time: "17:00 - 18:00", subject: sub1Subject, desc: `1. ANA DERS (Konu Çalışması): ${sub1DescKonu}` },
+          { time: "18:00 - 18:10", subject: "tekrar", desc: "Mola" },
+          { time: "18:10 - 19:10", subject: sub1Subject, desc: `1. ANA DERS (Soru Çözümü): ${sub1DescSoru}` },
+          { time: "19:10 - 19:30", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+          { time: "19:30 - 20:30", subject: sub2Subject, desc: `2. ANA DERS (Konu Çalışması): ${sub2DescKonu}` },
+          { time: "20:30 - 20:40", subject: "tekrar", desc: "Mola" },
+          { time: "20:40 - 21:40", subject: sub2Subject, desc: `2. ANA DERS (Soru Çözümü): ${sub2DescSoru}` },
+          { time: "21:40 - 21:50", subject: "tekrar", desc: "Mola" },
+          { time: "21:50 - 22:00", subject: "tekrar", desc: "Günlük Değerlendirme & Hata Defteri Taraması: Gün içindeki çalışmaların verimlilik kontrolü ve formül/kural defteri taraması" }
         ];
       } else {
         // 4 Ders Dengeli Şablon (Tüm konular ve soru sayıları dahil)
@@ -2632,14 +2632,14 @@
             slot4Desc = `Güncel Bilgiler & Genel Kültür: ${currentGuncelTopic} Not Okuması + ${getSoruHedefi("guncel")} Soru Çözümü`;
           } else if (studyDayIndex % 3 === 2) {
             slot4Subject = "tekrar";
-            slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+            slot4Desc = "Zayıf Konu & Hata Analiz Kampı: Hafta boyunca yanlış çözülen soruların soru bankalarından tekrar taranması ve analiz edilmesi";
           } else {
             // Normalde vatan olan gün ama ya 20 günden uzun süre var ya da son 20 günde vatan bitti
             slot4Subject = "tekrar";
             if (isVatanPeriod) {
-              slot4Desc = "Günlük Genel Tekrar: Vatandaşlık konuları tamamlandı. Yanlış analizleri ve genel tekrar.";
+              slot4Desc = "Zayıf Konu & Hata Analiz Kampı: Vatandaşlık konuları tamamlandı. Yanlış analizleri ve zayıf konuların taranması.";
             } else {
-              slot4Desc = "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma";
+              slot4Desc = "Zayıf Konu & Hata Analiz Kampı: Hafta boyunca yanlış çözülen soruların soru bankalarından tekrar taranması ve analiz edilmesi";
             }
           }
         }
@@ -2649,31 +2649,31 @@
 
         if (dayOfWeek === 0) { // Pazar Günü Bölünmüş (4 Ders)
           return [
-            { time: "07:00 - 08:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
-            { time: "08:00 - 08:10", subject: "tekrar", desc: "Mola" },
-            { time: "08:10 - 09:45", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
-            { time: "09:45 - 09:55", subject: "tekrar", desc: "Mola" },
-            { time: "09:55 - 11:30", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
-            { time: "11:30 - 12:30", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
-            { time: "12:30 - 14:15", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
-            { time: "14:15 - 14:25", subject: "tekrar", desc: "Mola" },
-            { time: "14:25 - 16:00", subject: "tekrar", desc: "Genel Tekrar: Haftalık soru analizleri ve kilit kavram okumaları" },
-            { time: "16:00 - 16:10", subject: "tekrar", desc: "Mola" },
-            { time: "16:10 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Deneme Analizi" }
+            { time: "07:00 - 07:50", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
+            { time: "07:50 - 08:00", subject: "tekrar", desc: "Mola" },
+            { time: "08:00 - 09:35", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
+            { time: "09:35 - 09:45", subject: "tekrar", desc: "Mola" },
+            { time: "09:45 - 11:20", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
+            { time: "11:20 - 12:20", subject: "tekrar", desc: "Öğle Yemeği & Dinlenme Arası" },
+            { time: "12:20 - 14:05", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
+            { time: "14:05 - 14:15", subject: "tekrar", desc: "Mola" },
+            { time: "14:15 - 15:45", subject: "tekrar", desc: "Genel Tekrar: Haftalık soru analizleri ve kilit kavram okumaları" },
+            { time: "15:45 - 15:55", subject: "tekrar", desc: "Mola" },
+            { time: "15:55 - 17:00", subject: "tekrar", desc: "Haftalık Değerlendirme & Deneme Analizi" }
           ];
         }
 
-        // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:30)
+        // Hafta İçi & Cumartesi (4 Ders) (16:00 - 22:00)
         return [
-          { time: "16:00 - 17:00", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
-          { time: "17:00 - 17:10", subject: "tekrar", desc: "Mola" },
-          { time: "17:10 - 18:25", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
-          { time: "18:25 - 18:35", subject: "tekrar", desc: "Mola" },
-          { time: "18:35 - 19:50", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
-          { time: "19:50 - 20:00", subject: "tekrar", desc: "Mola" },
-          { time: "20:00 - 21:15", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
-          { time: "21:15 - 21:25", subject: "tekrar", desc: "Mola" },
-          { time: "21:25 - 22:30", subject: "tekrar", desc: "Günlük Genel Tekrar: Gün içindeki yanlış yapılan soruların analizi ve kural defterine not alma" }
+          { time: "16:00 - 16:50", subject: "turkce", desc: `GÜNLÜK RUTİN: Paragraf Hız Çalışması (20-30 Soru) + ${trTopic} Konu Çalışması` },
+          { time: "16:50 - 17:00", subject: "tekrar", desc: "Mola" },
+          { time: "17:00 - 18:10", subject: "mat", desc: `1. ANA DERS: ${matLabel}: ${matTopic} – Konu özeti + ${matSoru} soru çözümü` },
+          { time: "18:10 - 18:30", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+          { time: "18:30 - 19:40", subject: slot3Subject, desc: `2. ANA DERS: ${slot3Desc}` },
+          { time: "19:40 - 20:00", subject: "tekrar", desc: "Mola (Dersler Arası Büyük Dinlenme)" },
+          { time: "20:00 - 21:10", subject: slot4Subject, desc: `3. ANA DERS: ${slot4Desc}` },
+          { time: "21:10 - 21:20", subject: "tekrar", desc: "Mola" },
+          { time: "21:20 - 22:00", subject: "tekrar", desc: "Günlük Değerlendirme & Hata Defteri Taraması: Gün içindeki çalışmaların verimlilik kontrolü ve kural defterine not alma" }
         ];
       }
     }
